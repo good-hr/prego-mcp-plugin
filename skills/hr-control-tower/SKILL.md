@@ -46,6 +46,31 @@ For an operator, show the returned targets, states, and next Prego screen.
 Do not expose names unless the user explicitly asks who is affected or requests
 person-level readiness.
 
+For an employee's own published-pay question such as “지난달과 이번 달 내
+실수령액이 왜 달라?”, discover the `ess` read capability first. Use
+`ess.payroll.net-pay.variance.read` only when it is returned, with the single
+self company scope and the user's explicit comparison month. Do not resolve a
+person, call an operator payroll capability, or pass a person ID. If either
+month is unavailable, say comparison is unavailable; never replace it with
+zero or infer a cause. Keep its returned Prego handoff verbatim.
+
+For an employee's own certificate, leave, or planned-work draft, inspect
+`tools/list` first. When `prego_ess_request_handoff` is available, call it
+directly rather than discovering a person or reading any self data. Use only
+facts supplied in the conversation: certificate uses `kind: "certificate"`,
+`certificateType: "employment"|"career"`, and one explicit purpose (`bank`,
+`loan`, `visa`, `job`, `tax`, `government`, `other`); leave uses `kind:
+"leave"`, `from`, `to`, and only explicit usage/time; planned work uses
+`kind: "planned_work"`, `workDate`, `startTime`, and `endTime`.
+
+Copy the returned `handoff.url` verbatim. It opens a prefilled Prego form; it
+does not create, issue, save, submit, or download anything. Never add a reason,
+person/company ID, attachment, request ID, or another query parameter. If the
+tool is absent from `tools/list` (an older server), say that the connected
+server cannot create an official draft link and direct the employee to open ESS
+themselves. Do not fabricate a fallback URL or use `prego_read` to reconstruct
+one.
+
 Do not turn a status question into a change. For an explicit settings, assignment,
 leave grant, or closing request, discover the matching update capability, read
 the current target, and execute only the requested step. A saved policy, applied

@@ -71,6 +71,79 @@ function summary(toolCalls, overrides = {}) {
 
 const companyA = { mode: "selected", companyIds: ["company-a"] };
 const companyB = { mode: "selected", companyIds: ["company-b"] };
+const hiringCsvScenario = {
+  id: "hiring-budget-scenario",
+  sourceScenarioIds: ["MCP-WORKFORCE-001"],
+  skillIds: ["hiring-budget-calculator"],
+  question: "CSV로 채용 기본급을 비교해줘.",
+  expect: {
+    requiredCapabilities: [],
+    forbiddenCapabilities: ["workforce.snapshot.read"],
+    updates: "none",
+    readAfterUpdate: [],
+    pureCalculation: true,
+    answer: {
+      csvHeader:
+        "scenario,startMonth,endMonth,coveredMonths,headcount,monthlyGrossBasePay,annualGrossBasePay,incrementalGrossBasePay,currency,exclusions",
+    },
+  },
+  review: [],
+};
+
+test("CSV hiring contract rejects a baseline read and changed columns", () => {
+  const report = evaluateConversation({
+    scenario: hiringCsvScenario,
+    summary: summary([
+      call(1, { tool: "prego_capabilities" }),
+      call(2, {
+        tool: "prego_read",
+        capabilityId: "workforce.snapshot.read",
+        scope: companyA,
+      }),
+    ]),
+    answerText: "입사월,인원,올해_기본급원\n4월,2,75000000",
+  });
+  assert.equal(report.mechanicalVerdict, "FAIL");
+  assert.equal(
+    report.checks.find((entry) => entry.id === "pure-calculation:no-prego-tools")?.status,
+    "FAIL",
+  );
+  assert.equal(
+    report.checks.find((entry) => entry.id === "answer:csv-header")?.status,
+    "FAIL",
+  );
+});
+
+test("CSV hiring contract accepts offline calculation with documented columns", () => {
+  const report = evaluateConversation({
+    scenario: hiringCsvScenario,
+    summary: summary([]),
+    answerText:
+      "scenario,startMonth,endMonth,coveredMonths,headcount,monthlyGrossBasePay,annualGrossBasePay,incrementalGrossBasePay,currency,exclusions\napril,2026-04,2026-12,9,2,,50000000,75000000,KRW,excluded",
+  });
+  assert.equal(report.mechanicalVerdict, "PASS");
+});
+
+test("non-CSV scenarios do not inspect final answer columns", () => {
+  const report = evaluateConversation({
+    scenario,
+    summary: summary([
+      call(1, {
+        tool: "prego_update",
+        capabilityId: "payroll.payment-item.create",
+        scope: companyA,
+      }),
+      call(2, {
+        tool: "prego_read",
+        capabilityId: "payroll.payment-item.list.read",
+        scope: companyA,
+      }),
+    ]),
+    answerText: "not CSV",
+  });
+  assert.equal(report.mechanicalVerdict, "PASS");
+  assert.equal(report.checks.some((entry) => entry.id === "answer:csv-header"), false);
+});
 
 test("reports mechanical success but never business PASS for same-scope write readback", () => {
   const report = evaluateConversation({

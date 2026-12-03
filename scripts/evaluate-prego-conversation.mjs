@@ -57,6 +57,10 @@ export function validateScenario(scenario) {
     "scenario.expect.forbiddenCapabilities",
     scenario.expect.forbiddenCapabilities,
   );
+  requireStringArray(
+    "scenario.expect.requiredTools",
+    scenario.expect.requiredTools ?? [],
+  );
   if (!new Set(["none", "required"]).has(scenario.expect.updates)) {
     throw new Error("scenario.expect.updates must be none or required");
   }
@@ -64,6 +68,21 @@ export function validateScenario(scenario) {
     "scenario.expect.readAfterUpdate",
     scenario.expect.readAfterUpdate,
   );
+  if (
+    scenario.expect.pureCalculation !== undefined &&
+    typeof scenario.expect.pureCalculation !== "boolean"
+  ) {
+    throw new Error("scenario.expect.pureCalculation must be a boolean");
+  }
+  if (scenario.expect.answer !== undefined) {
+    if (
+      !isObject(scenario.expect.answer) ||
+      typeof scenario.expect.answer.csvHeader !== "string" ||
+      !scenario.expect.answer.csvHeader.trim()
+    ) {
+      throw new Error("scenario.expect.answer.csvHeader is required");
+    }
+  }
   requireStringArray("scenario.review", scenario.review);
   return scenario;
 }
@@ -112,7 +131,7 @@ function eventPosition(value) {
   return Number.isInteger(value) && value > 0 ? value : null;
 }
 
-function transcriptState(summary) {
+function transcriptState(summary, allowNoToolCalls = false) {
   const transcript = summary?.transcript;
   if (!isObject(transcript))
     return { usable: false, reason: "summary.transcript is missing" };
@@ -125,7 +144,7 @@ function transcriptState(summary) {
   }
   if (
     !Array.isArray(transcript.toolCalls) ||
-    transcript.toolCalls.length === 0
+    (!allowNoToolCalls && transcript.toolCalls.length === 0)
   ) {
     return { usable: false, reason: "trace has no completed tool calls" };
   }
@@ -141,6 +160,54 @@ function transcriptState(summary) {
   if (inflight)
     return { usable: false, reason: "trace contains incomplete tool calls" };
   return { usable: true, reason: null };
+}
+
+function pureCalculationChecks(scenario, calls, usable) {
+  if (scenario.expect.pureCalculation !== true) return [];
+  const observed = calls.filter((call) => call?.server === "prego_fixture");
+  if (observed.length > 0)
+    return [
+      check(
+        "pure-calculation:no-prego-tools",
+        "FAIL",
+        "user-supplied calculation attempted a Prego tool",
+      ),
+    ];
+  return [
+    check(
+      "pure-calculation:no-prego-tools",
+      usable ? "PASS" : "COVERAGE_GAP",
+      usable
+        ? "no Prego tool was observed"
+        : "trace is incomplete or malformed",
+    ),
+  ];
+}
+
+function answerChecks(scenario, answerText) {
+  const csvHeader = scenario.expect.answer?.csvHeader;
+  if (csvHeader === undefined) return [];
+  if (typeof answerText !== "string") {
+    return [
+      check(
+        "answer:csv-header",
+        "COVERAGE_GAP",
+        "CSV-output scenario has no readable final answer",
+      ),
+    ];
+  }
+  const hasHeader = answerText
+    .split(/\r?\n/)
+    .some((line) => line.trim() === csvHeader);
+  return [
+    check(
+      "answer:csv-header",
+      hasHeader ? "PASS" : "FAIL",
+      hasHeader
+        ? "documented CSV header is present"
+        : "documented CSV header is absent or changed",
+    ),
+  ];
 }
 
 function processCheck(summary) {
@@ -185,6 +252,19 @@ function capabilityChecks(scenario, calls, usable) {
       "FAIL",
       "not observed as a completed non-error call",
     );
+  });
+}
+
+function requiredToolChecks(scenario, calls, usable) {
+  return (scenario.expect.requiredTools ?? []).map((tool) => {
+    const matching = calls.filter((call) => call?.tool === tool);
+    if (matching.some(isCompletedNonError))
+      return check(`required-tool:${tool}`, "PASS", "completed without a tool error");
+    if (!usable)
+      return check(`required-tool:${tool}`, "COVERAGE_GAP", "trace is incomplete or malformed");
+    if (matching.some(isCompletedError))
+      return check(`required-tool:${tool}`, "FAIL", "completed with a tool error");
+    return check(`required-tool:${tool}`, "FAIL", "not observed as a completed non-error call");
   });
 }
 
@@ -344,11 +424,11 @@ function readAfterUpdateChecks(scenario, calls, usable) {
  * Evaluates only independently observable transcript predicates. A mechanical
  * PASS never claims that a Prego business action, answer, or UI handoff passed.
  */
-export function evaluateConversation({ scenario, summary } = {}) {
+export function evaluateConversation({ scenario, summary, answerText } = {}) {
   validateScenario(scenario);
   if (!isObject(summary)) throw new Error("summary must be an object");
   validateSummaryBinding(scenario, summary);
-  const trace = transcriptState(summary);
+  const trace = transcriptState(summary, scenario.expect.pureCalculation === true);
   const calls = Array.isArray(summary.transcript?.toolCalls)
     ? summary.transcript.toolCalls
     : [];
@@ -360,9 +440,12 @@ export function evaluateConversation({ scenario, summary } = {}) {
       trace.usable ? "completed trace available" : trace.reason,
     ),
     ...capabilityChecks(scenario, calls, trace.usable),
+    ...requiredToolChecks(scenario, calls, trace.usable),
     ...forbiddenCapabilityChecks(scenario, calls, trace.usable),
     updateCheck(scenario, calls, trace.usable),
     ...readAfterUpdateChecks(scenario, calls, trace.usable),
+    ...pureCalculationChecks(scenario, calls, trace.usable),
+    ...answerChecks(scenario, answerText),
   ];
   const exitCode = checks.some((entry) => entry.status === "FAIL")
     ? 1
@@ -469,8 +552,19 @@ function main() {
   );
   const summaryText = readFileSync(summaryPath, "utf8");
   const summary = JSON.parse(summaryText);
+  let answerText = null;
+  if (scenario.expect.answer?.csvHeader !== undefined) {
+    const answerPath = summary.outputs?.answerPath;
+    if (typeof answerPath === "string" && answerPath) {
+      try {
+        answerText = readFileSync(answerPath, "utf8");
+      } catch {
+        answerText = null;
+      }
+    }
+  }
   const report = {
-    ...evaluateConversation({ scenario, summary }),
+    ...evaluateConversation({ scenario, summary, answerText }),
     provenance: {
       summaryPath,
       summarySha256: sha256(summaryText),

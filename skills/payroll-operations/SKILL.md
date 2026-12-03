@@ -58,6 +58,20 @@ complete in Prego, not as proof that the external task was not done.
 Explain a variance only from returned item deltas and
 calculation provenance; do not invent a business cause.
 
+For “이번 달 급여대장 검토해줘” first resolve one company, attribution month,
+payroll type, and sequence. Report preparation and calculation state before
+reviewing payroll results. A person-level amount review needs an explicitly
+selected, permission-visible person and `payroll.variance.review.read`; a
+single `payroll.ledger.read` request covers only its returned selected people,
+up to 100. Do not silently enumerate all employees to turn the request into a
+company-wide audit. If the returned capability set cannot provide the requested
+review scope, say which selection or evidence is missing and hand off to the
+payroll ledger screen.
+
+For a request to “추려줘”, distinguish returned blockers and explicit review
+issues from ordinary month-over-month differences. Do not call a changed amount
+an error unless calculation provenance or an issue record says so.
+
 For an HR leader, summarize blockers and affected scope. For a payroll operator,
 show the exact selection, target, state, and next action. For an explicit execution
 request, discover the matching update capability and its read sibling. Preserve
@@ -74,3 +88,17 @@ screen when it does not restore the employee or draft state.
 
 If any result has `dataPolicy.truncated: true`, state that the review is based
 on limited evidence and provide its handoff for the full view.
+
+## 가상 퇴직일 비교
+
+“6월 말과 7월 말에 그만두면 얼마 차이야?”는 비저장 예상 질문이다. 실제 정산 생성·계산·확정을 호출하지 않는다. 각 안의 마지막 근무일, 계산 기준일, 계속근로일수, 평균임금·통상임금 원천 또는 부족한 입력을 표로 정리한다. 적용 대상인 일반 퇴직금의 세전 비교만 원하는지 먼저 해석하고 DC 적립액·세후 지급액은 별도 원천을 사용한다.
+
+기준이 맞으면 [고용노동부 퇴직금 계산기](https://www.moel.go.kr/retirementpayCal.do)의 입력 의미와 예제를 대조한다. 마지막 근무일과 계산기의 퇴직일은 하루 차이가 있다. 평균임금 산정 제외기간과 계속근로 제외기간도 별도 입력이다. 공신력 있는 계산기에 값을 사용자가 직접 입력하거나, 이미 검증된 계속근로일수와 두 일당이 있을 때만 호스트의 정확한 십진 산술로 세전 예상액을 교차 계산한다. 사용자가 입력하지 않은 미래 임금이나 빈 제외기간을 0으로 간주하지 않는다. 원천이 달라지는 두 날짜는 각각 계산한다. 근거가 부족하면 입력 가능한 항목과 필요한 값까지 건넨다. 외부 계산기에 회사 원장이나 신원정보를 자동 전송하지 않는다.
+
+For a selected payroll ledger review in a code-enabled host, feed the two permitted
+`payroll.ledger.read` results directly to `python3 scripts/payroll-ledger-review.py`
+on stdin. Supply `{"previous":{"arguments":<business arguments>,"structuredContent":<tool result>},"current":{...}}`.
+Reuse the same explicitly selected people, payroll type and run. Interpret the
+returned item keys using the ledger columns. The calculation surfaces changes,
+one-sided values, missing rows and the net difference; a change alone does not
+prove a payroll error. Keep the inputs inside the user's authorized client.
