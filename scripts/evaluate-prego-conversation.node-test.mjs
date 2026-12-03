@@ -90,6 +90,18 @@ const hiringCsvScenario = {
   review: [],
 };
 
+test("a required ESS tool must run on the Prego server", () => {
+  const tool = "prego_ess_request_handoff";
+  const draft = {
+    ...scenario,
+    expect: { requiredTools: [tool], requiredCapabilities: [], forbiddenCapabilities: [], updates: "none", readAfterUpdate: [] },
+  };
+  for (const [server, expected] of [["unrelated_server", "FAIL"], ["prego_fixture", "PASS"]]) {
+    const report = evaluateConversation({ scenario: draft, summary: summary([call(1, { tool, server })]) });
+    assert.equal(report.checks.find((entry) => entry.id === `required-tool:${tool}`)?.status, expected);
+  }
+});
+
 test("CSV hiring contract rejects a baseline read and changed columns", () => {
   const report = evaluateConversation({
     scenario: hiringCsvScenario,

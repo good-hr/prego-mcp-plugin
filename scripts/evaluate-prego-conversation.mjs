@@ -257,7 +257,9 @@ function capabilityChecks(scenario, calls, usable) {
 
 function requiredToolChecks(scenario, calls, usable) {
   return (scenario.expect.requiredTools ?? []).map((tool) => {
-    const matching = calls.filter((call) => call?.tool === tool);
+    const matching = calls.filter(
+      (call) => call?.server === "prego_fixture" && call.tool === tool,
+    );
     if (matching.some(isCompletedNonError))
       return check(`required-tool:${tool}`, "PASS", "completed without a tool error");
     if (!usable)

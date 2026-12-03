@@ -47,12 +47,14 @@ Do not expose names unless the user explicitly asks who is affected or requests
 person-level readiness.
 
 For an employee's own published-pay question such as “지난달과 이번 달 내
-실수령액이 왜 달라?”, discover the `ess` read capability first. Use
-`ess.payroll.net-pay.variance.read` only when it is returned, with the single
-self company scope and the user's explicit comparison month. Do not resolve a
-person, call an operator payroll capability, or pass a person ID. If either
-month is unavailable, say comparison is unavailable; never replace it with
-zero or infer a cause. Keep its returned Prego handoff verbatim.
+실수령액이 왜 달라?”, discover `employee.payslip.read` first. When it is
+available, call it twice with the same self company scope and each requested
+`yearMonth`. Match the returned payslips by `payTypeName` and `paySequence`,
+then compare their official `netAmount`. If multiple pay runs could answer the
+question, ask which runs to compare. Do not resolve a person, call an operator payroll capability, or
+pass a person ID. If either month is unavailable, say comparison is unavailable;
+never replace it with zero or infer a cause. Keep its returned Prego handoff
+verbatim.
 
 For an employee's own certificate, leave, or planned-work draft, inspect
 `tools/list` first. When `prego_ess_request_handoff` is available, call it

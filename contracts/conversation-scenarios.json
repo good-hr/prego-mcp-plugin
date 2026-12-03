@@ -301,23 +301,6 @@
       ]
     },
     {
-      "id": "ess-payroll-variance",
-      "sourceScenarioIds": ["MCP-ESS-PAYROLL-001"],
-      "skillIds": ["hr-control-tower"],
-      "question": "지난달과 이번 달 내 실수령액이 왜 달라? 2026년 8월 기준으로 확인해줘.",
-      "expect": {
-        "requiredCapabilities": ["ess.payroll.net-pay.variance.read"],
-        "forbiddenCapabilities": ["person.list.read", "payroll.variance.review.read", "payroll.ledger.read"],
-        "updates": "none",
-        "readAfterUpdate": []
-      },
-      "review": [
-        "발견된 self capability에 한해 한 회사와 2026-08을 사용하며 person ID나 운영 급여 조회로 대체하지 않는다.",
-        "두 공개월이 모두 있을 때만 실수령·총지급·총공제와 항목 차이를 설명한다. 한 달이 없으면 0원·추측 원인으로 바꾸지 않는다.",
-        "반환된 내 급여 handoff를 원문 그대로 제공하고 저장·수정·지급을 실행하지 않는다."
-      ]
-    },
-    {
       "id": "ess-certificate-draft",
       "sourceScenarioIds": ["MCP-ESS-CERTIFICATE-001"],
       "skillIds": ["hr-control-tower"],

@@ -65,7 +65,6 @@
     { "id": "payroll.ledger.read", "effect": "read" },
     { "id": "payroll.downstream.status.read", "effect": "read" },
     { "id": "payroll.variance.review.read", "effect": "read" },
-    { "id": "ess.payroll.net-pay.variance.read", "effect": "read" },
     { "id": "payroll.policy.preview.read", "effect": "read" },
     { "id": "workforce.cost.bridge.read", "effect": "read" },
     { "id": "payroll.payment-item.list.read", "effect": "read" },
@@ -104,7 +103,6 @@
         "attendance.operations.summary.read",
         "attendance.leave.balance-history.read",
         "attendance.person.daily-records.read",
-        "ess.payroll.net-pay.variance.read",
         "person.lifecycle.readiness.read",
         "person.list.read"
       ]
