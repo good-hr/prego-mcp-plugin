@@ -42,10 +42,14 @@ recipe and return a CSV with the columns
 If computation is unavailable, state that the scenario needs calculation and
 do not invent a total.
 
+Set `PREGO_SCRIPT_DIR` to the absolute directory obtained by resolving
+`../../scripts` from the directory containing this installed `SKILL.md`. Keep
+the working directory in the user’s workspace for input and output files.
+
 In a code-enabled host, pipe one JSON scenario to
-`node scripts/hiring-budget-calculator.mjs --csv`. To provide an interactive
+`node "$PREGO_SCRIPT_DIR/hiring-budget-calculator.mjs" --csv`. To provide an interactive
 comparison, generate the self-contained artifact with
-`node scripts/hiring-budget-comparison-html.mjs --scenarios scenarios.json --output comparison.html`.
+`node "$PREGO_SCRIPT_DIR/hiring-budget-comparison-html.mjs" --scenarios scenarios.json --output comparison.html`.
 
 Always state that employer contributions, severance accrual, bonus, overtime,
 tax, equity, and recruiting cost are excluded. No approved budget source is

@@ -95,8 +95,12 @@ on limited evidence and provide its handoff for the full view.
 
 기준이 맞으면 [고용노동부 퇴직금 계산기](https://www.moel.go.kr/retirementpayCal.do)의 입력 의미와 예제를 대조한다. 마지막 근무일과 계산기의 퇴직일은 하루 차이가 있다. 평균임금 산정 제외기간과 계속근로 제외기간도 별도 입력이다. 공신력 있는 계산기에 값을 사용자가 직접 입력하거나, 이미 검증된 계속근로일수와 두 일당이 있을 때만 호스트의 정확한 십진 산술로 세전 예상액을 교차 계산한다. 사용자가 입력하지 않은 미래 임금이나 빈 제외기간을 0으로 간주하지 않는다. 원천이 달라지는 두 날짜는 각각 계산한다. 근거가 부족하면 입력 가능한 항목과 필요한 값까지 건넨다. 외부 계산기에 회사 원장이나 신원정보를 자동 전송하지 않는다.
 
+Set `PREGO_SCRIPT_DIR` to the absolute directory obtained by resolving
+`../../scripts` from the directory containing this installed `SKILL.md`. Keep
+the working directory in the user’s workspace for input and output files.
+
 For a selected payroll ledger review in a code-enabled host, feed the two permitted
-`payroll.ledger.read` results directly to `python3 scripts/payroll-ledger-review.py`
+`payroll.ledger.read` results directly to `python3 "$PREGO_SCRIPT_DIR/payroll-ledger-review.py"`
 on stdin. Supply `{"previous":{"arguments":<business arguments>,"structuredContent":<tool result>},"current":{...}}`.
 Reuse the same explicitly selected people, payroll type and run. Interpret the
 returned item keys using the ledger columns. The calculation surfaces changes,
