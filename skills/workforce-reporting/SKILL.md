@@ -36,6 +36,28 @@ payroll population and company headcount can differ. Both months must contain
 confirmed payroll rows; missing rows mean the comparison is unavailable, not
 that the whole population joined or left.
 
+Explain a returned cost bridge in separate movement and continuing-person
+sections. When `continuingItemDeltas` and `continuingOtherDelta` are present,
+their sum is the additive decomposition of the continuing-person delta. Use
+that decomposition **instead of** adding the aggregate continuing-person total
+again when reconciling the bridge with joined and left movement. The pay-item
+rows are monetary evidence, not proof of a business decision or an employee's
+personal circumstance. If a returned category or population is unavailable,
+say so rather than inventing a residual cause.
+
+For “지난달보다 급여가 왜 늘었지?” lead with the returned total difference,
+then the returned joined/left movement and continuing-person decomposition.
+Keep person-level payroll detail out of a representative answer.
+
+When the user asks for a spreadsheet-ready breakdown, request the cost bridge
+CSV only with `includeCsv: true`. It is available only for one successful,
+untruncated company result. Preserve its CRLF header exactly as
+`company_id,comparison_month,current_month,component,item,change_krw` and use
+the returned numeric values without re-rounding. Before returning the CSV,
+confirm its additive parts reconcile to the returned `totalDelta`. If the
+company result failed, is truncated, or does not reconcile, omit the CSV and
+explain the limitation.
+
 For a presentation, create the requested artifact with:
 
 1. an overview slide that summarizes the whole deck;
@@ -55,3 +77,11 @@ URL verbatim in the final answer; label a general screen as general.
 If any result has `dataPolicy.truncated: true`, state that the report uses
 limited evidence and provide its handoff for the full view.
 Do not expose person-level payroll or sensitive fields in an aggregate report.
+
+For a quantitative follow-up, use the client's code interpreter on the returned CSV in memory.
+Parse with a CSV reader (item labels may contain commas and quotes); parse `change_krw` with decimal or integer arithmetic.
+Check one company and one comparison period throughout. Verify the signed sum against the structured `totalDelta`.
+Group exactly the `CONTINUING_ITEM` rows for a ranked list within continuing employees; report the residual separately.
+For a relative change use `100 * totalDelta / comparePayTotal` only if the comparable previous total is nonzero.
+A contribution to the signed net change may be negative or greater than 100%; a diverging bar chart in won is clearer when increases and decreases offset.
+Keep a chart or table bound to the returned company and periods, including the reconciliation difference. A chart tool failure must still leave a usable numeric table.
