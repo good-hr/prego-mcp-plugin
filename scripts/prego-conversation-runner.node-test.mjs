@@ -286,7 +286,13 @@ test("deny write policy keeps the isolated agent read-only", () => {
     false,
   );
   assert.equal(args.includes("--approve-for-me"), false);
-  assert.equal(args.includes('approval_policy="never"'), true);
+  assert.equal(args.includes('approval_policy="on-request"'), true);
+  assert.equal(args.includes('approvals_reviewer="auto_review"'), true);
+  assert.equal(args.includes('approval_policy="never"'), false);
+  assert.equal(
+    args.includes('mcp_servers.prego_fixture.disabled_tools=["prego_update"]'),
+    true,
+  );
 });
 
 test("child environment retains a custom CODEX_HOME", () => {
@@ -313,6 +319,12 @@ test("selected payroll workflow snapshot contains shared interpretation, referen
 test("selected non-payroll workflow omits the payroll reference", () => {
   const skill = loadPluginSkills(["company-briefing"]);
   assert.equal(skill.content.includes("# Shared interpretation"), true);
+  assert.equal(skill.content.includes("# Payroll reference"), false);
+});
+
+test("hiring calculator is a discoverable workflow without payroll reference", () => {
+  const skill = loadPluginSkills(["hiring-budget-calculator"]);
+  assert.match(skill.content, /round half up/);
   assert.equal(skill.content.includes("# Payroll reference"), false);
 });
 

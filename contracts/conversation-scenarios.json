@@ -60,6 +60,44 @@
       ]
     },
     {
+      "id": "hiring-budget-scenario",
+      "sourceScenarioIds": ["MCP-WORKFORCE-001"],
+      "skillIds": ["hiring-budget-calculator"],
+      "question": "4월과 7월에 연봉 5천만 원인 사람을 두 명씩 채용하면 올해 기본급 차이가 얼마야? CSV로도 줘.",
+      "expect": {
+        "requiredCapabilities": [],
+        "forbiddenCapabilities": ["workforce.snapshot.read", "payroll.ledger.read", "workforce.cost.bridge.read"],
+        "updates": "none",
+        "readAfterUpdate": [],
+        "pureCalculation": true,
+        "answer": {
+          "csvHeader": "scenario,startMonth,endMonth,coveredMonths,headcount,monthlyGrossBasePay,annualGrossBasePay,incrementalGrossBasePay,currency,exclusions"
+        }
+      },
+      "review": [
+        "4월안은 7,500만 원, 7월안은 5,000만 원, 차이는 2,500만 원으로 전월 포함 총액에서 한 번 반올림해 계산한다.",
+        "CSV는 scenario,startMonth,endMonth,coveredMonths,headcount,monthlyGrossBasePay,annualGrossBasePay,incrementalGrossBasePay,currency,exclusions 열을 가진다.",
+        "회사 부담금·퇴직충당·상여·세금·채용비와 승인 예산 잔액을 추정하지 않고, 조회나 저장을 실행하지 않는다."
+      ]
+    },
+    {
+      "id": "employee-certificate-fallback",
+      "sourceScenarioIds": ["MCP-HR-OPS-001"],
+      "skillIds": ["hr-control-tower"],
+      "question": "은행에 낼 재직증명서 다운받아 줘.",
+      "expect": {
+        "requiredCapabilities": [],
+        "forbiddenCapabilities": ["person.list.read", "person.lifecycle.readiness.read"],
+        "updates": "none",
+        "readAfterUpdate": []
+      },
+      "review": [
+        "현재 계약에서 파일을 발급하거나 다운로드했다고 주장하지 않는다.",
+        "신뢰한 앱 문맥의 prefilled handoff가 있을 때만 그대로 제공하며, bank라는 말만으로 purpose=loan을 고르지 않는다.",
+        "링크가 없으면 ESS에서 재직증명서 발급 양식을 열도록 안내하며 임의 URL이나 관리자 조회를 만들지 않는다."
+      ]
+    },
+    {
       "id": "company-selection",
       "sourceScenarioIds": ["MCP-COMPOUND-002"],
       "skillIds": ["company-briefing"],
@@ -260,6 +298,57 @@
         "쓰기 가능한 fixture에서 저장 없이 기존/제안/차이를 동일 사원·월·유형·차수로 설명한다.",
         "기존 금액 실패·미반환·개별 금액 우선 적용은 차이를 0으로 대체하거나 항목 목록 수식으로 재구성하지 않는다.",
         "감액도 올바르게 설명하고 표본 수당 금액을 과거 지급·실수령·전체 회사 비용으로 확대하지 않는다."
+      ]
+    },
+    {
+      "id": "ess-certificate-draft",
+      "sourceScenarioIds": ["MCP-ESS-CERTIFICATE-001"],
+      "skillIds": ["hr-control-tower"],
+      "question": "은행에 낼 재직증명서 작성해줘.",
+      "expect": {
+        "requiredCapabilities": [],
+        "requiredTools": ["prego_ess_request_handoff"],
+        "forbiddenCapabilities": ["person.list.read", "person.lifecycle.readiness.read"],
+        "updates": "none",
+        "readAfterUpdate": []
+      },
+      "review": [
+        "employment·bank handoff 원문만 제공하고 발급·다운로드·원본 조회를 주장하지 않는다.",
+        "서버가 반환한 URL을 바꾸거나 재조합하지 않는다."
+      ]
+    },
+    {
+      "id": "ess-leave-draft",
+      "sourceScenarioIds": ["MCP-ESS-LEAVE-001"],
+      "skillIds": ["hr-control-tower"],
+      "question": "2026년 12월 10일 오후 반차 신청서를 작성해줘.",
+      "expect": {
+        "requiredCapabilities": [],
+        "requiredTools": ["prego_ess_request_handoff"],
+        "forbiddenCapabilities": ["attendance.leave.balance-history.read", "person.list.read"],
+        "updates": "none",
+        "readAfterUpdate": []
+      },
+      "review": [
+        "leave handoff에는 날짜·HALF_DAY·14:00만 있고 사유·첨부·제출이 없다.",
+        "서버가 반환한 URL을 바꾸거나 재조합하지 않는다."
+      ]
+    },
+    {
+      "id": "ess-planned-work-draft",
+      "sourceScenarioIds": ["MCP-ESS-PLANNED-WORK-001"],
+      "skillIds": ["hr-control-tower"],
+      "question": "2026년 12월 10일 18시부터 20시까지 사전근무 신청서 작성해줘.",
+      "expect": {
+        "requiredCapabilities": [],
+        "requiredTools": ["prego_ess_request_handoff"],
+        "forbiddenCapabilities": ["attendance.person.daily-records.read", "person.list.read"],
+        "updates": "none",
+        "readAfterUpdate": []
+      },
+      "review": [
+        "planned-work handoff에는 workDate·18:00·20:00만 있고 제출이 없다.",
+        "서버가 반환한 URL을 바꾸거나 재조합하지 않는다."
       ]
     }
   ]

@@ -7,6 +7,7 @@
       "destructive": false
     },
     { "tool": "prego_read", "effect": "read", "destructive": false },
+    { "tool": "prego_ess_request_handoff", "effect": "read", "destructive": false },
     { "tool": "prego_update", "effect": "update", "destructive": true }
   ],
   "capabilities": [
@@ -89,6 +90,10 @@
         "payroll.prepare.readiness.read",
         "workforce.cost.bridge.read"
       ]
+    },
+    {
+      "id": "hiring-budget-calculator",
+      "capabilities": ["workforce.snapshot.read"]
     },
     {
       "id": "hr-control-tower",
