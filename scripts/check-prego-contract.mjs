@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CONTRACT_PATH = join(PLUGIN_ROOT, "contracts/pilot-tools.json");
-const FACADE_TOOLS = ["prego_capabilities", "prego_read", "prego_update"];
+const FACADE_TOOLS = ["prego_capabilities", "prego_read", "prego_ess_request_handoff", "prego_update"];
 const SHARED_SKILL_IDS = ["prego-interpretation"];
 const LEGACY_TOOL_PATTERN =
   /prego_(company_context|hr_operations_summary|attendance_operations_summary|person_lifecycle_readiness|person_list|onboarding_import_catalog|onboarding_import_preflight|workforce_snapshot|payroll_prepare_readiness|payroll_ledger|payroll_downstream_status|payroll_variance_review|payroll_policy_preview|workforce_cost_bridge)/;
@@ -78,7 +78,7 @@ function assertContract(contract) {
   assert.deepEqual(
     contract.mcpTools?.map((tool) => tool.tool),
     FACADE_TOOLS,
-    "공개 MCP tool은 capability discovery, read, destructive update 세 개여야 합니다",
+    "공개 MCP tool은 capability discovery, read, ESS handoff, destructive update 네 개여야 합니다",
   );
   assert.deepEqual(
     contract.mcpTools.map(({ tool, effect, destructive }) => ({
@@ -89,6 +89,7 @@ function assertContract(contract) {
     [
       { tool: "prego_capabilities", effect: "discovery", destructive: false },
       { tool: "prego_read", effect: "read", destructive: false },
+      { tool: "prego_ess_request_handoff", effect: "read", destructive: false },
       { tool: "prego_update", effect: "update", destructive: true },
     ],
     "facade tool effect 또는 destructive contract가 다릅니다",
@@ -396,6 +397,14 @@ export function assertConversationScenarios(manifest, contract, sourceText) {
       assert.ok(typeof criterion === "string" && criterion.trim());
     const expected = scenario.expect;
     assert.ok(["none", "required"].includes(expected?.updates));
+    const requiredTools = expected.requiredTools ?? [];
+    assert.ok(Array.isArray(requiredTools), `${scenario.id}: requiredTools must be an array`);
+    for (const tool of requiredTools) {
+      assert.ok(
+        contract.mcpTools.some((candidate) => candidate.tool === tool),
+        `${scenario.id}: unknown MCP tool ${tool}`,
+      );
+    }
     for (const key of [
       "requiredCapabilities",
       "forbiddenCapabilities",
@@ -451,7 +460,7 @@ function assertBackendFacade(backendRoot, contract) {
     "rg",
     [
       "-l",
-      "prego_(capabilities|read|update)|company.context.read",
+      "prego_(capabilities|read|update|ess_request_handoff)|company.context.read",
       "application/src/main/kotlin",
     ],
     { cwd: backendRoot, encoding: "utf8" },

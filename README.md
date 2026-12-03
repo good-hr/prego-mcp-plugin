@@ -8,12 +8,17 @@ Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 �
 
 - `company-briefing`: 대표·인사 총괄을 위한 인력·인사 기준정보·HR 운영 브리핑
 - `workforce-reporting`: 조직·직위·직무 인원현황 보고서와 인원·인건비 변화 분석
+- `hiring-budget-calculator`: 입력한 인원·급여·월로 기본급 채용안 비교와 CSV 생성
 - `hr-control-tower`: HR 우선순위·입퇴사 준비, 계약 만료, 개인 휴가·근태 기록 확인
 - `payroll-operations`: 급여 준비·계산·정산·확정과 후속 업무, 상태 확인과 명시적으로 요청한 실행
 - `payroll-policy-builder`: 지급·공제 정책과 월 조건 계산식 검증, 요청한 설정 저장·재조회
 - `onboarding-import`: 고객 원본에서 필요한 공식 사원·급여 업로드 파일 생성과 비저장 사전검증
 
 플러그인은 `https://api.prego.team/mcp`만 사용한다. Prego 로그인과 외부 앱 연결 확인을 거치며, 접근 가능한 회사·기능·데이터 범위는 매 discovery와 호출마다 Prego가 다시 확인한다. `권한 관리` 권한이 있는 사용자는 `외부 서비스 연동 > AI 연결`에서 서비스별 조회·수정 허용 상태를 관리하며, 연결은 외부 서비스에서도 해제할 수 있다. 설정·실행 지원 여부와 입력은 현재 서버의 capability를 따른다. 정책 preview와 온보딩 사전검증은 비저장이며, 실제 은행 지급·외부 신고·전자서명·권한 변경은 지원하지 않는다. 화면 링크는 제품이 소비하는 회사·기간·탭·필터만 복원한다.
+
+구성원의 계약서·급여명세서 다운로드, 증명서 발급, 휴가·사전근무 신청 작성과 제출은 아직 이 MCP capability에 포함되지 않는다. 서버가 신뢰한 앱 문맥의 미리 채운 ESS 링크를 반환했을 때만 그 링크를 그대로 제공한다. 파일이나 신청이 완료됐다고 대화에서 주장하지 않는다.
+
+채용 기본급 비교기는 사용자 입력만 쓰는 로컬 도구다. 코드 실행이 가능한 호스트에서는 `node scripts/hiring-budget-calculator.mjs`로 JSON 또는 CSV를 만들고, `node scripts/hiring-budget-comparison-html.mjs --output comparison.html`로 네트워크 없는 비교 화면을 만들 수 있다. 이 도구는 MCP Apps나 승인 예산 연동이 아니다.
 
 외부 AI가 반환 데이터를 저장·처리·국외이전하는 조건은 고객사가 선택한 서비스의 정책과 계약을 따른다. Prego MCP 감사 이벤트에는 호출 주체·외부 앱·tool·건수·상태만 남기며 prompt, tool 인자, 응답 payload는 저장하지 않는다.
 

@@ -13,7 +13,7 @@ const source = manifest.scenarios
   .join("\n");
 
 test("packaged scenarios cover every workflow and use existing capability contracts", () => {
-  assert.equal(assertConversationScenarios(manifest, contract, source), 13);
+  assert.equal(assertConversationScenarios(manifest, contract, source), 18);
 });
 
 test("required capabilities reject an unrelated workflow", () => {
@@ -33,7 +33,7 @@ test("required capabilities may use the union of selected workflows", () => {
     "company-briefing",
     "payroll-policy-builder",
   ];
-  assert.equal(assertConversationScenarios(changed, contract, source), 13);
+  assert.equal(assertConversationScenarios(changed, contract, source), 18);
 });
 
 test("removed capability or workflow cannot leave a silently stale evaluation", () => {

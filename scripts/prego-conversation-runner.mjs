@@ -233,16 +233,19 @@ export function buildInvocation({
   if (!REASONING_EFFORTS.has(reasoningEffort))
     throw new Error("invalid reasoningEffort");
   const allowsFixtureWrites = writePolicy === "allow-explicit-local-fixture";
-  const approvalConfig = allowsFixtureWrites
-    ? [
-        "-c",
-        'approval_policy="on-request"',
-        "-c",
-        'approvals_reviewer="auto_review"',
-        "-c",
-        'sandbox_mode="workspace-write"',
-      ]
-    : ["-c", 'approval_policy="never"'];
+  // Current Codex CLI versions require an approval decision before every MCP
+  // invocation, including a read from a loopback fixture. Auto-review keeps
+  // that decision non-interactive without granting the read-only mode write
+  // access to its temporary workspace.
+  const approvalConfig = [
+    "-c",
+    'approval_policy="on-request"',
+    "-c",
+    'approvals_reviewer="auto_review"',
+    ...(allowsFixtureWrites
+      ? ["-c", 'sandbox_mode="workspace-write"']
+      : []),
+  ];
   const common = [
     "--ignore-user-config",
     "--ignore-rules",
@@ -274,6 +277,9 @@ export function buildInvocation({
     `mcp_servers.prego_fixture.bearer_token_env_var=${JSON.stringify(tokenEnvVar)}`,
     "-c",
     "mcp_servers.prego_fixture.tool_timeout_sec=120",
+    ...(!allowsFixtureWrites
+      ? ["-c", 'mcp_servers.prego_fixture.disabled_tools=["prego_update"]']
+      : []),
     "-o",
     answerPath,
   ];
