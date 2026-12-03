@@ -48,18 +48,21 @@ person-level readiness.
 
 For an employee's own published-pay question such as “지난달과 이번 달 내
 실수령액이 왜 달라?”, discover `employee.payslip.read` first. When it is
-available, call it twice with the same self company scope and each requested
-`yearMonth`. Match the returned payslips by `payTypeName` and `paySequence`,
-then compare their official `netAmount`. If multiple pay runs could answer the
-question, ask which runs to compare. Do not resolve a person, call an operator payroll capability, or
-pass a person ID. If either month is unavailable, say comparison is unavailable;
+available, call `prego_read` twice with the same self company scope and each
+requested `yearMonth`. Match the returned payslips by `payTypeName` and
+`paySequence`, then compare their official `netAmount`. If multiple pay runs
+could answer the question, ask which runs to compare. For an employee's own
+published attendance or leave status, use the discovered
+`employee.attendance.read` or `employee.leave.read` with the same self scope.
+Do not resolve a person, call an operator payroll or attendance capability, or
+pass a person ID. If a month or leave balance coverage is unavailable, say so;
 never replace it with zero or infer a cause. Keep its returned Prego handoff
 verbatim.
 
-For an employee's own certificate, leave, or planned-work draft, inspect
+For an employee's own certificate, leave, or planned-work **draft**, inspect
 `tools/list` first. When `prego_ess_request_handoff` is available, call it
-directly rather than discovering a person or reading any self data. Use only
-facts supplied in the conversation: certificate uses `kind: "certificate"`,
+directly rather than `prego_read`, discovering a person, or reading any self
+data. Use only facts supplied in the conversation: certificate uses `kind: "certificate"`,
 `certificateType: "employment"|"career"`, and one explicit purpose (`bank`,
 `loan`, `visa`, `job`, `tax`, `government`, `other`); leave uses `kind:
 "leave"`, `from`, `to`, and only explicit usage/time; planned work uses

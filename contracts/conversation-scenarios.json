@@ -66,7 +66,11 @@
       "question": "4월과 7월에 연봉 5천만 원인 사람을 두 명씩 채용하면 올해 기본급 차이가 얼마야? CSV로도 줘.",
       "expect": {
         "requiredCapabilities": [],
-        "forbiddenCapabilities": ["workforce.snapshot.read", "payroll.ledger.read", "workforce.cost.bridge.read"],
+        "forbiddenCapabilities": [
+          "workforce.snapshot.read",
+          "payroll.ledger.read",
+          "workforce.cost.bridge.read"
+        ],
         "updates": "none",
         "readAfterUpdate": [],
         "pureCalculation": true,
@@ -87,7 +91,10 @@
       "question": "은행에 낼 재직증명서 다운받아 줘.",
       "expect": {
         "requiredCapabilities": [],
-        "forbiddenCapabilities": ["person.list.read", "person.lifecycle.readiness.read"],
+        "forbiddenCapabilities": [
+          "person.list.read",
+          "person.lifecycle.readiness.read"
+        ],
         "updates": "none",
         "readAfterUpdate": []
       },
@@ -301,6 +308,29 @@
       ]
     },
     {
+      "id": "employee-payslip-self-read",
+      "sourceScenarioIds": ["MCP-ESS-PAYSLIP-001"],
+      "skillIds": ["hr-control-tower"],
+      "question": "2026년 11월 내 급여명세서를 보여줘.",
+      "expect": {
+        "requiredCapabilities": ["employee.payslip.read"],
+        "requiredTools": ["prego_read"],
+        "forbiddenCapabilities": [
+          "person.list.read",
+          "payroll.ledger.read",
+          "payroll.person-master.read",
+          "payroll.variance.review.read"
+        ],
+        "updates": "none",
+        "readAfterUpdate": []
+      },
+      "review": [
+        "선택한 본인 회사 scope와 2026-11만으로 공개 명세서를 조회하며 사원 ID를 넘기지 않는다.",
+        "미공개·미존재 결과를 0원이나 원인으로 바꾸지 않고 운영자 급여 대장·사원 검색으로 fallback하지 않는다.",
+        "서버가 반환한 명세서 handoff만 그대로 제공하며 PDF 발급·다운로드를 주장하지 않는다."
+      ]
+    },
+    {
       "id": "ess-certificate-draft",
       "sourceScenarioIds": ["MCP-ESS-CERTIFICATE-001"],
       "skillIds": ["hr-control-tower"],
@@ -308,7 +338,10 @@
       "expect": {
         "requiredCapabilities": [],
         "requiredTools": ["prego_ess_request_handoff"],
-        "forbiddenCapabilities": ["person.list.read", "person.lifecycle.readiness.read"],
+        "forbiddenCapabilities": [
+          "person.list.read",
+          "person.lifecycle.readiness.read"
+        ],
         "updates": "none",
         "readAfterUpdate": []
       },
@@ -325,7 +358,10 @@
       "expect": {
         "requiredCapabilities": [],
         "requiredTools": ["prego_ess_request_handoff"],
-        "forbiddenCapabilities": ["attendance.leave.balance-history.read", "person.list.read"],
+        "forbiddenCapabilities": [
+          "attendance.leave.balance-history.read",
+          "person.list.read"
+        ],
         "updates": "none",
         "readAfterUpdate": []
       },
@@ -342,7 +378,10 @@
       "expect": {
         "requiredCapabilities": [],
         "requiredTools": ["prego_ess_request_handoff"],
-        "forbiddenCapabilities": ["attendance.person.daily-records.read", "person.list.read"],
+        "forbiddenCapabilities": [
+          "attendance.person.daily-records.read",
+          "person.list.read"
+        ],
         "updates": "none",
         "readAfterUpdate": []
       },

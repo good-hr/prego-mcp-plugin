@@ -7,7 +7,11 @@
       "destructive": false
     },
     { "tool": "prego_read", "effect": "read", "destructive": false },
-    { "tool": "prego_ess_request_handoff", "effect": "read", "destructive": false },
+    {
+      "tool": "prego_ess_request_handoff",
+      "effect": "read",
+      "destructive": false
+    },
     { "tool": "prego_update", "effect": "update", "destructive": true }
   ],
   "capabilities": [
@@ -106,6 +110,9 @@
         "attendance.operations.summary.read",
         "attendance.leave.balance-history.read",
         "attendance.person.daily-records.read",
+        "employee.payslip.read",
+        "employee.attendance.read",
+        "employee.leave.read",
         "person.lifecycle.readiness.read",
         "person.list.read"
       ]
