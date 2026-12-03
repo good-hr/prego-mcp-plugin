@@ -62,8 +62,10 @@ directly rather than discovering a person or reading any self data. Use only
 facts supplied in the conversation: certificate uses `kind: "certificate"`,
 `certificateType: "employment"|"career"`, and one explicit purpose (`bank`,
 `loan`, `visa`, `job`, `tax`, `government`, `other`); leave uses `kind:
-"leave"`, `from`, `to`, and only explicit usage/time; planned work uses
+"leave"`, `from`, `to`, `usageUnit`, and only explicit `startTime`; planned work uses
 `kind: "planned_work"`, `workDate`, `startTime`, and `endTime`.
+For an explicitly requested 오후 반차, use `usageUnit: "HALF_DAY"` and
+`startTime: "14:00"` (not an invented AM/PM enum value).
 
 Copy the returned `handoff.url` verbatim. It opens a prefilled Prego form; it
 does not create, issue, save, submit, or download anything. Never add a reason,
