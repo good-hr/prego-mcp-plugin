@@ -10,6 +10,9 @@
     { "tool": "prego_update", "effect": "update", "destructive": true }
   ],
   "capabilities": [
+    { "id": "employee.payslip.read", "effect": "read" },
+    { "id": "employee.attendance.read", "effect": "read" },
+    { "id": "employee.leave.read", "effect": "read" },
     { "id": "payroll.downstream.update", "effect": "update" },
     { "id": "payroll.person-master.read", "effect": "read" },
     { "id": "payroll.person-master.update", "effect": "update" },

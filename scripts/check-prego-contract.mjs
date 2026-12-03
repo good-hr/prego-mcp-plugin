@@ -507,7 +507,7 @@ export function checkPregoContract({
     readJson(join(PLUGIN_ROOT, "contracts/conversation-scenarios.json")),
     contract,
     readFileSync(
-      join(frontendRoot, "docs/features/core/prego-plugin/scenarios.md"),
+      join(frontendRoot, "docs/spec/platform/common/prego-plugin/scenarios.md"),
       "utf8",
     ),
   );
