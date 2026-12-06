@@ -7,17 +7,14 @@
       "destructive": false
     },
     { "tool": "prego_read", "effect": "read", "destructive": false },
-    {
-      "tool": "prego_ess_request_handoff",
-      "effect": "read",
-      "destructive": false
-    },
     { "tool": "prego_update", "effect": "update", "destructive": true }
   ],
   "capabilities": [
     { "id": "employee.payslip.read", "effect": "read" },
     { "id": "employee.attendance.read", "effect": "read" },
     { "id": "employee.leave.read", "effect": "read" },
+    { "id": "employee.certificate.request.handoff.read", "effect": "read" },
+    { "id": "employee.attendance.request.handoff.read", "effect": "read" },
     { "id": "payroll.downstream.update", "effect": "update" },
     { "id": "payroll.person-master.read", "effect": "read" },
     { "id": "payroll.person-master.update", "effect": "update" },
@@ -113,6 +110,8 @@
         "employee.payslip.read",
         "employee.attendance.read",
         "employee.leave.read",
+        "employee.certificate.request.handoff.read",
+        "employee.attendance.request.handoff.read",
         "person.lifecycle.readiness.read",
         "person.list.read"
       ]
