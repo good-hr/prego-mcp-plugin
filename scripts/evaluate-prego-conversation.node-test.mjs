@@ -90,15 +90,15 @@ const hiringCsvScenario = {
   review: [],
 };
 
-test("a required ESS tool must run on the Prego server", () => {
-  const tool = "prego_ess_request_handoff";
+test("a required ESS handoff capability must run through prego_read on the Prego server", () => {
+  const capabilityId = "employee.certificate.request.handoff.read";
   const draft = {
     ...scenario,
-    expect: { requiredTools: [tool], requiredCapabilities: [], forbiddenCapabilities: [], updates: "none", readAfterUpdate: [] },
+    expect: { requiredTools: [], requiredCapabilities: [capabilityId], forbiddenCapabilities: [], updates: "none", readAfterUpdate: [] },
   };
   for (const [server, expected] of [["unrelated_server", "FAIL"], ["prego_fixture", "PASS"]]) {
-    const report = evaluateConversation({ scenario: draft, summary: summary([call(1, { tool, server })]) });
-    assert.equal(report.checks.find((entry) => entry.id === `required-tool:${tool}`)?.status, expected);
+    const report = evaluateConversation({ scenario: draft, summary: summary([call(1, { tool: "prego_read", capabilityId, server })]) });
+    assert.equal(report.checks.find((entry) => entry.id === `required-capability:${capabilityId}`)?.status, expected);
   }
 });
 

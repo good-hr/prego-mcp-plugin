@@ -336,8 +336,8 @@
       "skillIds": ["hr-control-tower"],
       "question": "은행에 낼 재직증명서 작성해줘.",
       "expect": {
-        "requiredCapabilities": [],
-        "requiredTools": ["prego_ess_request_handoff"],
+        "requiredCapabilities": ["employee.certificate.request.handoff.read"],
+        "requiredTools": [],
         "forbiddenCapabilities": [
           "person.list.read",
           "person.lifecycle.readiness.read"
@@ -356,8 +356,8 @@
       "skillIds": ["hr-control-tower"],
       "question": "2026년 12월 10일 오후 반차 신청서를 작성해줘.",
       "expect": {
-        "requiredCapabilities": [],
-        "requiredTools": ["prego_ess_request_handoff"],
+        "requiredCapabilities": ["employee.attendance.request.handoff.read"],
+        "requiredTools": [],
         "forbiddenCapabilities": [
           "attendance.leave.balance-history.read",
           "person.list.read"
@@ -376,8 +376,8 @@
       "skillIds": ["hr-control-tower"],
       "question": "2026년 12월 10일 18시부터 20시까지 사전근무 신청서 작성해줘.",
       "expect": {
-        "requiredCapabilities": [],
-        "requiredTools": ["prego_ess_request_handoff"],
+        "requiredCapabilities": ["employee.attendance.request.handoff.read"],
+        "requiredTools": [],
         "forbiddenCapabilities": [
           "attendance.person.daily-records.read",
           "person.list.read"
