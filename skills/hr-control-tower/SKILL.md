@@ -74,8 +74,9 @@ For an explicitly requested 오후 반차, use `usageUnit: "HALF_DAY"` and
 `startTime: "14:00"` (not an invented AM/PM enum value).
 
 Copy the returned eligible `handoff.url` verbatim. It opens a prefilled Prego form; it
-does not create, issue, save, submit, or download anything. Never add a reason,
-person/company ID, attachment, request ID, or another query parameter. If the
+does not create, issue, save, submit, or download anything. Never put a reason,
+person/company ID, attachment, or request ID in `arguments`, and never add a
+query parameter to the URL. The self company `scope` is the only company input. If the
 capability is absent from discovery, say that the connected server cannot create
 an official draft link and direct the employee to open ESS themselves. Do not
 fabricate a fallback URL or reconstruct one.
