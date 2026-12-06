@@ -59,24 +59,27 @@ pass a person ID. If a month or leave balance coverage is unavailable, say so;
 never replace it with zero or infer a cause. Keep its returned Prego handoff
 verbatim.
 
-For an employee's own certificate, leave, or planned-work **draft**, inspect
-`tools/list` first. When `prego_ess_request_handoff` is available, call it
-directly rather than `prego_read`, discovering a person, or reading any self
-data. Use only facts supplied in the conversation: certificate uses `kind: "certificate"`,
-`certificateType: "employment"|"career"`, and one explicit purpose (`bank`,
-`loan`, `visa`, `job`, `tax`, `government`, `other`); leave uses `kind:
-"leave"`, `from`, `to`, `usageUnit`, and only explicit `startTime`; planned work uses
-`kind: "planned_work"`, `workDate`, `startTime`, and `endTime`.
+For an employee's own certificate, leave, or planned-work **draft**, discover
+the matching draft-link capability first: `employee.certificate.request.handoff.read`
+for a certificate, `employee.attendance.request.handoff.read` for leave or
+planned work. When it is available, call `prego_read` with the employee's same
+self company scope and the discovered input schema. Do not discover a person or
+read any other self data. Use only facts supplied in the conversation:
+certificate uses `certificateType: "employment"|"career"` and one explicit
+purpose (`bank`, `loan`, `visa`, `job`, `tax`, `government`, `other`); leave
+uses `kind: "leave"`, `from`, `to`, and only explicitly supplied `usageUnit` or
+`startTime`; planned work uses `kind: "planned_work"`, `workDate`, `startTime`,
+and `endTime`.
 For an explicitly requested 오후 반차, use `usageUnit: "HALF_DAY"` and
 `startTime: "14:00"` (not an invented AM/PM enum value).
 
-Copy the returned `handoff.url` verbatim. It opens a prefilled Prego form; it
-does not create, issue, save, submit, or download anything. Never add a reason,
-person/company ID, attachment, request ID, or another query parameter. If the
-tool is absent from `tools/list` (an older server), say that the connected
-server cannot create an official draft link and direct the employee to open ESS
-themselves. Do not fabricate a fallback URL or use `prego_read` to reconstruct
-one.
+Copy the returned eligible `handoff.url` verbatim. It opens a prefilled Prego form; it
+does not create, issue, save, submit, or download anything. Never put a reason,
+person/company ID, attachment, or request ID in `arguments`, and never add a
+query parameter to the URL. The self company `scope` is the only company input. If the
+capability is absent from discovery, say that the connected server cannot create
+an official draft link and direct the employee to open ESS themselves. Do not
+fabricate a fallback URL or reconstruct one.
 
 Do not turn a status question into a change. For an explicit settings, assignment,
 leave grant, or closing request, discover the matching update capability, read
