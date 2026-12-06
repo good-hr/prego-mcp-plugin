@@ -21,7 +21,8 @@ Use the fewest snapshots needed: one call returns organization, position, job,
 and employment charts for its requested hierarchy levels. Do not enumerate
 level combinations.
 Use the returned hierarchy labels, counts, totals, unclassified counts, and
-reconciliation only. Never regroup people from names or infer a hierarchy.
+reconciliation only. Never regroup people from names or infer a hierarchy; roll organizations up
+only through returned `parentOrganizationId` links.
 
 For a question about labor-cost change, resolve exactly one company. Use
 `payroll.prepare.readiness.read` to present human-readable pay type and
@@ -70,13 +71,31 @@ For a representative or HR leader, lead with an executive summary of what
 changed, the largest returned drivers, and what needs a decision, monitoring,
 or more evidence. Treat data drivers as evidence, not business causes.
 
-If the tool cannot return a requested hierarchy or comparison, label it as
-unavailable instead of approximating it. Include every returned Prego handoff
+If neither a tool nor the composition below can return a requested hierarchy
+or comparison, label it as unavailable instead of approximating it. Include every returned Prego handoff
 URL verbatim in the final answer; label a general screen as general.
 
 If any result has `dataPolicy.truncated: true`, state that the report uses
 limited evidence and provide its handoff for the full view.
 Do not expose person-level payroll or sensitive fields in an aggregate report.
+
+For labor cost by organization, headquarters, duty (직책), job, or another
+person attribute, compose existing reads instead of declaring it unavailable.
+`workforce.cost.bridge.read` is company-wide only. Call `person.list.read`
+without a keyword for the permitted personIds (inactive people included), then
+call `payroll.ledger.read` for the selected month, pay type, and sequence in
+batches of up to 100 personIds. Group each row's `fixed.payTotal` by that row's
+`organization`, `duty`, `job`, or other returned attribute, which reflect that
+month. For a headquarters or other upper level, read
+`organization.structure.read`, match each row's organization by name, and roll it up through
+`parentOrganizationId` to the requested `level`. For a comparison, repeat for
+both months with the same pay selection. Reconcile the grouped totals with the
+ledger summary or the cost bridge totals, and report unmatched rows, people
+outside the permitted list, and truncation as their own line. `person.list.read`
+without a keyword returns every permitted person. If any result returns
+`dataPolicy.truncated: true` or the totals do not reconcile, present the result
+as partial coverage, not as complete attribute totals, and give the ledger handoff. Present only
+group totals and counts; keep person-level pay out of the answer.
 
 For a quantitative follow-up, use the client's code interpreter on the returned CSV in memory.
 Parse with a CSV reader (item labels may contain commas and quotes); parse `change_krw` with decimal or integer arithmetic.
