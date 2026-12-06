@@ -91,7 +91,10 @@ month. For a headquarters or other upper level, read
 `parentOrganizationId` to the requested `level`. For a comparison, repeat for
 both months with the same pay selection. Reconcile the grouped totals with the
 ledger summary or the cost bridge totals, and report unmatched rows, people
-outside the permitted list, and truncation as their own line. Present only
+outside the permitted list, and truncation as their own line. `person.list.read`
+returns at most 100 people with no next page; if it returns
+`dataPolicy.truncated: true` or the totals do not reconcile, present the result
+as partial coverage, not as complete attribute totals, and give the ledger handoff. Present only
 group totals and counts; keep person-level pay out of the answer.
 
 For a quantitative follow-up, use the client's code interpreter on the returned CSV in memory.
