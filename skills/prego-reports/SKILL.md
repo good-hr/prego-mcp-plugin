@@ -1,6 +1,6 @@
 ---
 name: prego-reports
-description: "Brief leaders and build workforce reports from Prego: executive HR briefings, headcount reports or PPTs by organization, position, and job, labor-cost change explanations, and hiring-cost scenario comparisons. Use for '인사 브리핑', '인원현황 보고서', '인건비가 왜 늘었지', '채용하면 기본급 얼마 늘어'."
+description: "Brief leaders and build workforce reports from Prego: executive HR briefings, HR operations checklists and post-change checks, headcount reports or PPTs by organization, position, and job, labor-cost change explanations, and hiring-cost scenario comparisons. Use for '인사 브리핑', '오늘·연말까지 챙길 것', '그룹사 전체는 어때', '조직개편 뒤 문제 없는지', '인원현황 보고서', '인건비가 왜 늘었지', '채용하면 기본급 얼마 늘어'."
 ---
 
 # Prego reports
@@ -32,6 +32,27 @@ Return, in order: one factual sentence on the scope; at most three material
 signals; actual decisions or follow-ups supported by the results; and company
 scope, reference dates, coverage, truncation, and handoffs. Omit empty decision
 sections. Show each distinct handoff once as a labeled link.
+
+## Operations check
+
+For "what should HR handle", "is everything ready", or "anything wrong after
+the change", collect signals yourself instead of asking which area to check:
+
+- Checklist through a date: `hr.operations.summary.read` for each month in
+  range, `hr.contract-expiry.read` for the next month,
+  `attendance.operations.summary.read`, `attendance.leave-promotion.read`,
+  `payroll.prepare.readiness.read` for every returned payroll type, and
+  `payroll.downstream.status.read`. Order by deadline, report leave-promotion
+  notice status and passed deadlines, and name areas you did not read.
+- Hires and leavers: `person.lifecycle.readiness.read` for every scheduled case
+  the tool returns; do not cut the window at month end.
+- After an organization change: `organization.structure.read` and
+  `workforce.snapshot.read`, then `person.list.read` only for people whose
+  primary organization is inactive or unassigned. List active organizations
+  without a leader. Hand fixes to the Prego screen; change nothing.
+- Group-wide: read with `scope.mode: all` and report each company as success,
+  forbidden, failed, or empty; never turn partial coverage into a group
+  conclusion. A follow-up about one company re-reads only that company.
 
 ## Workforce report
 
