@@ -127,7 +127,10 @@ the amount. Never extrapolate samples to company totals, and report samples by
 role and amount unless the user asks for identifiers.
 
 For an existing item, explain `beforeAmount`, `candidateAmount`, and
-`difference` from the same person's preview. The baseline is a simulation with
+`difference` from the same person's preview, one row per sample you passed:
+role, current, proposed, and difference, or why that row is unavailable. Name
+the payroll type and sequence the preview actually used; if you passed none,
+do not name one. The baseline is a simulation with
 current settings, not a paid amount. A missing baseline or difference means the
 comparison is unavailable: lead with that, report the returned reason, and never
 substitute zero or derive a delta from the catalog. Compare only this item, not
