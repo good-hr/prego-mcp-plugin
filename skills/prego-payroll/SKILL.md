@@ -67,7 +67,8 @@ changes, one-sided values, and missing rows, and report the number of people
 covered. A change alone is not a calculation error unless calculation
 provenance or an issue record says so. For a named person, use
 `payroll.variance.review.read` and explain only from returned item deltas and
-calculation provenance; do not invent a business cause.
+calculation provenance; do not invent a business cause. End with the
+`payroll.run.status.read` handoff, where the result is reviewed and confirmed.
 
 In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory
 obtained by resolving `../../scripts` from the directory containing this
@@ -136,8 +137,8 @@ confirmed, say the policy cannot reach it and offer the next open pay run.
 
 Discover `payroll.policy.preview.read` without a formula and use its canonical
 variables, functions, and operators exactly. When the user names a month and
-payroll type (“12월 월급여”), pass that month, type, and sequence to the preview. For an edit, pass the existing
-payment-item ID. An edit keeps the item's current effective start, recurring
+payroll type (“12월 월급여”), pass that month, type, and sequence to the
+preview. For an edit, pass the existing payment-item ID. An edit keeps the item's current effective start, recurring
 period, payroll-type links, and classifications unless the request names them;
 do not ask for them. Select only a few permission-visible samples with
 `person.list.read`: role-specific rules need target and non-target roles; a
@@ -177,15 +178,17 @@ capability (`payroll.midyear-settlement.read`/`.update`,
 separately; one case's success is not the leaver's completion. If the requested
 case does not exist yet, create it with `CREATE_CASE` from the HR termination
 date; a severance case needs a severance target, so when the read returns none,
-register one with `ADD_TARGET` first. Then run the requested steps (source preparation, calculation, payroll
-link) and read back each. Take required inputs such as the case version or tax
+register one with `ADD_TARGET` first. Then run the requested steps (source
+preparation, calculation, payroll link) and read back each. Take required inputs such as the case version or tax
 policy version from the reads and the update schema's field descriptions; do
 not ask the user for a value the schema tells you how to derive. When service
 is under one year, say that statutory severance requires one year of continuous
 service and report what the calculation returned. Final
 confirmation or reopening is handed off to the review screen with the case and
 version restored. If the source changed after calculation, read the case's
-freshness and recalculate or reopen only through the supported action.
+freshness, say the earlier calculation is out of date, and recalculate or
+reopen only through the supported action. Report the calculation basis the read
+returns (service days, daily wage, benefit, tax, net payment).
 
 For “6월 말과 7월 말에 그만두면 얼마 차이야?”, do not create, calculate, or
 confirm a case. Tabulate each option's last working day, calculation base date,
