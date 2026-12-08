@@ -1,6 +1,6 @@
 {
   "name": "prego",
-  "version": "0.4.0+codex.20261203000000",
+  "version": "0.5.0+codex.20261209000000",
   "description": "Prego company, workforce, HR, and payroll assistant.",
   "author": {
     "name": "Prego"
@@ -10,17 +10,16 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Prego",
-    "shortDescription": "Review Prego HR signals and compare bounded hiring-cost scenarios.",
-    "longDescription": "Brief leaders on workforce and payroll signals, compare user-supplied gross-pay hiring scenarios, guide HR and payroll operations, prepare official onboarding workbooks, and validate or save supported payroll items with Prego evidence and truthful screen handoffs.",
+    "shortDescription": "Brief Prego HR signals and run payroll, attendance, and onboarding work.",
+    "longDescription": "Brief leaders and build workforce reports, review and run payroll work and allowance setup, carry attendance setup through to payroll, and prepare official onboarding workbooks, with Prego evidence and truthful screen handoffs.",
     "developerName": "Prego",
     "category": "Productivity",
     "capabilities": [
-      "Executive HR briefing",
-      "Workforce reporting",
+      "Executive HR briefing and workforce reports",
       "Hiring-cost scenario comparison",
-      "HR and payroll operations",
-      "Payroll policy validation and setup",
-      "Employee onboarding workbook preparation",
+      "Payroll review, policy setup, and settlement cases",
+      "Attendance setup through payroll",
+      "Onboarding setup and workbook preparation",
       "Prego direct links"
     ],
     "websiteURL": "https://www.prego.team",
