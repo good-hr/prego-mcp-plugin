@@ -8,6 +8,17 @@
   },
   "homepage": "https://www.prego.team/guides/ai-connect",
   "repository": "https://github.com/good-hr/prego-mcp-plugin",
-  "keywords": ["hr", "payroll", "korea", "인사", "급여", "근태"],
-  "mcpServers": "./.mcp.json"
+  "keywords": [
+    "hr",
+    "payroll",
+    "korea",
+    "인사",
+    "급여",
+    "근태"
+  ],
+  "mcpServers": "./.mcp.json",
+  "documentationUrl": "https://www.prego.team/guides/ai-connect",
+  "privacyPolicyUrl": "https://www.prego.team/legal/privacy",
+  "termsOfServiceUrl": "https://www.prego.team/legal/terms",
+  "icon": "./.claude-plugin/icon.png"
 }
