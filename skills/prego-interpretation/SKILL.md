@@ -5,7 +5,9 @@ description: Interpret Prego HR and payroll results faithfully, including scope,
 
 # Prego interpretation
 
-Call `prego_capabilities` first and resolve the company scope from its context.
+Before any Prego read or update, call `prego_capabilities` first and resolve the
+company scope from its context. A request answered only from values the user
+gave needs no Prego call.
 It is the permission-filtered catalog: use `prego_read` or `prego_update` with
 `capabilityId`, `scope`, and capability-specific `arguments`, and never invent an
 ID or call one it did not return. The list is concise; before a read or update,
