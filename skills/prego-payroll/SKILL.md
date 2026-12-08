@@ -130,10 +130,11 @@ not a company decision or legal classification. Preserve existing
 classifications unless the request changes them.
 
 A one-time amount (“이번 9월에만”) is not a recurring rule: do not save a
-yearly formula. Choose the path yourself: a separate item effective for that
-attribution month only, leaving any recurring item unchanged, and state the
-year and month you used. Check that month's pay run first; if it is already
-confirmed, say the policy cannot reach it and offer the next open pay run.
+yearly formula or change the recurring item. Pay it in that month's pay run as
+a `VARIABLE_ALLOWANCE` change-set item through `payroll.prepare.workflow.update`
+for the named people, and state the year and month you used. Check that month's
+pay run first; if it is already confirmed, say the amount cannot reach it and
+offer the next open pay run.
 
 Discover `payroll.policy.preview.read` without a formula and use its canonical
 variables, functions, and operators exactly. When the user names a month and
