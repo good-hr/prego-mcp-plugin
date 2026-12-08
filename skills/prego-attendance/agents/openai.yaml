@@ -1,7 +1,7 @@
 interface:
-  display_name: "HR Control Tower"
-  short_description: "Prioritize HR work and lifecycle gaps"
-  default_prompt: "Use $hr-control-tower to show what HR should handle first today."
+  display_name: "Prego Attendance"
+  short_description: "Carry attendance setup through to payroll"
+  default_prompt: "Use $prego-attendance to apply a work policy and check it reaches payroll."
 dependencies:
   tools:
     - type: "mcp"

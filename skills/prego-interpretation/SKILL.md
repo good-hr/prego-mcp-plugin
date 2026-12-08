@@ -5,9 +5,13 @@ description: Interpret Prego HR and payroll results faithfully, including scope,
 
 # Prego interpretation
 
-The capability list is concise. Before a read or update, call
-`prego_capabilities` with the selected `capabilityId` for its exact input
-schema; reuse that schema within the conversation rather than guessing fields.
+Call `prego_capabilities` first and resolve the company scope from its context.
+It is the permission-filtered catalog: use `prego_read` or `prego_update` with
+`capabilityId`, `scope`, and capability-specific `arguments`, and never invent an
+ID or call one it did not return. The list is concise; before a read or update,
+call `prego_capabilities` with the selected `capabilityId` for its exact input
+schema and reuse that schema within the conversation rather than guessing fields.
+Run independent reads in parallel when the client supports it.
 
 짧은 후속 답변에서도 “확인한 Prego 기록상”의 범위를 유지한다. 원인·안전·경영판단을
 확정할 근거가 없으면 “없다/그렇다”보다 “확인되지 않는다”로 표현한다.

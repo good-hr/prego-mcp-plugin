@@ -1,0 +1,166 @@
+---
+name: prego-payroll
+description: "Run Prego payroll work end to end: progress and remaining work, pre-confirmation review of a pay run, pay-change explanations, allowance or deduction policy setup with formula validation, and mid-year settlement or severance cases. Use for 급여 진행·검토·수당 설정·중도정산·퇴직금 requests, not workforce headcount reports."
+---
+
+# Prego payroll
+
+Apply `$prego-interpretation` and the payroll reference returned in
+`referenceSkills`.
+
+## Progress and remaining work
+
+For a go/no-go or remaining-work question, read `payroll.prepare.readiness.read`
+first and wait for its result, then read `payroll.downstream.status.read` for
+the same operating month. Do not run these two reads in parallel. The two
+capabilities use different month formats:
+
+- `payroll.prepare.readiness.read`: `yyyymm` in `YYYYMM`, for example `202608`;
+- `payroll.downstream.status.read`: `operatingMonth` in `YYYY-MM`, for example `2026-08`.
+
+Downstream status is month-scoped and does not take a payroll type or sequence.
+For other requests, use:
+
+- `payroll.prepare.readiness.read` before calculation;
+- `payroll.run.status.read` for recorded calculation and final confirmation;
+- `payroll.banking.batch-status.read` for transfer-file batch status, not bank payment;
+- `payroll.retirement.status.read` for one employee's retirement-pay case state,
+  keeping confirmation, completion, disposition, and freshness separate;
+- `payroll.downstream.status.read` for the selected month's Prego payroll-operation checklist;
+- `person.list.read` to resolve exactly one permission-visible employee before
+  `payroll.variance.review.read`.
+
+When a pay type or sequence is ambiguous, show the returned candidates and ask
+the user to choose. Do not call a selection-specific tool until the user has
+chosen, and do not label a candidate as recommended unless the tool explicitly
+returns that meaning. Keep the chosen sequence for the rest of the conversation;
+never substitute another sequence. Use only selections and people returned by
+discovery tools; if a confirmed selection is not discoverable, stop and label
+that evidence unavailable.
+
+For go/no-go answers, present four separate sections: calculation readiness and
+its returned blockers; non-blocking data observations; Prego checklist items
+without a completion mark; and external states Prego cannot know. A raw missing
+count is not a blocker unless readiness returns it as an issue or action item.
+Describe an unmarked checklist item only as not marked complete in Prego. A
+generated banking file is not proof that a bank paid employees, and the monthly
+checklist is not proof that a payroll result was confirmed. If payroll type
+selection is still required, never turn a shared checklist's `DONE` state into a
+claim that a specific payroll result is confirmed. Preserve each returned
+importance when prioritizing; do not put `NORMAL` items under a high-risk
+heading solely because their due date passed.
+
+## Pre-confirmation review
+
+For “확정 전에 이상한 사람 없는지 봐줘” first resolve one company, attribution
+month, payroll type, and sequence, and report preparation and calculation state.
+Then take the run's target people from `person.list.read` and read
+`payroll.ledger.read` for the current and previous month with the same people,
+payroll type, and sequence, in batches of up to 100 people. Compare item
+changes, one-sided values, and missing rows, and report the number of people
+covered. A change alone is not a calculation error unless calculation
+provenance or an issue record says so. For a named person, use
+`payroll.variance.review.read` and explain only from returned item deltas and
+calculation provenance; do not invent a business cause.
+
+In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory
+obtained by resolving `../../scripts` from the directory containing this
+`SKILL.md`, and feed the two ledger results to
+`python3 "$PREGO_SCRIPT_DIR/payroll-ledger-review.py"` on stdin as
+`{"previous":{"arguments":<business arguments>,"structuredContent":<tool result>},"current":{...}}`.
+Keep the inputs inside the user's authorized client.
+
+If the returned capability set cannot cover the requested scope, say which
+selection or evidence is missing and hand off to the payroll ledger screen. If
+any result has `dataPolicy.truncated: true`, state that the review is based on
+limited evidence and give its handoff.
+
+## Execution
+
+For an explicit execution request, discover the matching update capability and
+its read sibling. Preserve the selected settlement and current revision;
+preparation, calculation, final confirmation, and downstream work are separate
+commands, and only the requested stage runs. Poll a returned batch through its
+read capability rather than treating acceptance as completion. A final
+confirmation request returns `ready_for_review`: it prepares review, does not
+confirm, and the user confirms in Prego. After the user says they confirmed,
+read the run status and transfer records again. On a blocker or stale version,
+read the current state and report the next supported action instead of
+bypassing the guard.
+
+When a person is missing from a run after a master-data change, read the
+person's payroll master, adjust the run's targets only on request, refresh
+preparation, and then calculate. Check the confirmed source a downstream step
+(for example an accounting voucher) needs separately; calculating does not
+confirm.
+
+## Allowance and deduction policy
+
+Read `payroll.settings.policy.read` for current payroll types and
+`payroll.payment-item.list.read` for relevant existing items before planning a
+change. Reuse an existing item of the same purpose when its scope matches.
+Resolve internal IDs from reads, not from the user.
+
+Identify the amount or formula, eligible group, recurring period, effective
+start, and payroll type. “With the monthly salary” means its regular payroll
+type, even if the allowance is named a bonus; the item's tax classification does
+not select the payroll type. Ask only for an unresolved choice that changes the
+result, not merely because several types exist. A policy setup does not require
+an existing payroll settlement.
+
+Distinguish fixed attribution months from payment dates. “January and September
+each year” can use the catalog's numeric payroll-month variable. “The payday
+before Lunar New Year and Chuseok” also needs the holiday dates and the payment
+rule; do not silently replace it with fixed months. If that calendar condition
+is unavailable, explain the gap and offer a concrete supported policy; the gap
+does not make the formula unsavable. Market practice supports a recommendation,
+not a company decision or legal classification. Preserve existing
+classifications unless the request changes them.
+
+Discover `payroll.policy.preview.read` without a formula and use its canonical
+variables, functions, and operators exactly. For an edit, pass the existing
+payment-item ID. Select only a few permission-visible samples with
+`person.list.read`: role-specific rules need target and non-target roles; a
+month-only rule needs payment and non-payment months. Report sample errors,
+unsupported scenarios, and individual overrides; syntax validity is not proof of
+the amount. Never extrapolate samples to company totals, and report samples by
+role and amount unless the user asks for identifiers.
+
+For an existing item, explain `beforeAmount`, `candidateAmount`, and
+`difference` from the same person's preview. The baseline is a simulation with
+current settings, not a paid amount. A missing baseline or difference means the
+comparison is unavailable: lead with that, report the returned reason, and never
+substitute zero or derive a delta from the catalog. Compare only this item, not
+take-home pay or company cost. A review-only request ends with the comparison.
+
+“Set up”, “add”, and “change” are save requests. Once the policy is resolved,
+call `payroll.payment-item.create` or `payroll.payment-item.update`; do not end
+with a copyable draft. State the concrete change, preserve unrelated fields,
+and save the formula, payroll-type links, and effective period together. Read
+the saved item back, check those fields, and report months, amounts, payroll
+type, and effective start with the returned link. Saving a policy does not
+prepare, calculate, or pay. Deductions use `payroll.deduction-item.list.read`
+and `payroll.deduction-item.create` or `payroll.deduction-item.update`; the
+payment preview does not simulate deductions.
+
+## Mid-year settlement and severance
+
+A leaver's mid-year tax settlement and severance pay are separate cases. Resolve
+the person and termination date first, then handle each case with its own
+capability (`payroll.midyear-settlement.read`/`.update`,
+`payroll.retirement.status.read`) and report each case's state separately; one
+case's success is not the leaver's completion. Run only the requested steps
+(source preparation, calculation, payroll link) and read back each. Final
+confirmation or reopening is handed off to the review screen with the case and
+version restored. If the source changed after calculation, read the case's
+freshness and recalculate or reopen only through the supported action.
+
+For “6월 말과 7월 말에 그만두면 얼마 차이야?”, do not create, calculate, or
+confirm a case. Tabulate each option's last working day, calculation base date,
+continuous service days, and average or ordinary wage source or the missing
+input. Cross-check against the [고용노동부 퇴직금 계산기](https://www.moel.go.kr/retirementpayCal.do)
+input meanings: its 퇴직일 is the day after the last working day, and excluded
+periods are separate inputs. Compute a gross estimate only from verified service
+days and daily wages with exact decimal arithmetic; never treat missing future
+wages or exclusion periods as zero, and never send company data to the external
+calculator.
