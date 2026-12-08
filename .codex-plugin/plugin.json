@@ -6,6 +6,7 @@
     "name": "Prego"
   },
   "homepage": "https://www.prego.team",
+  "license": "MIT",
   "skills": "./skills/",
   "interface": {
     "displayName": "Prego",
