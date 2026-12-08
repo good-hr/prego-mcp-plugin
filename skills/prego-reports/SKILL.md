@@ -86,13 +86,14 @@ named type covers the company's regular monthly pay: call
 monthly type and sequence present in both months, for example both `월급여`
 and `월급여10`, and report each and their sum. Bonus and other non-monthly types
 are left out unless the user asks; say so. Do not stop to ask which type. Snapshots may be compared meanwhile. Present the
-payroll-population bridge separately from the workforce snapshot. Both months
-must contain confirmed payroll rows; otherwise the comparison is unavailable.
+payroll-population bridge separately from the workforce snapshot. The bridge
+needs confirmed payroll rows in both months; otherwise it is unavailable.
 
 Lead with the returned total difference, then joined and left movement, then the
 continuing-person decomposition. When `continuingItemDeltas` and
 `continuingOtherDelta` are present, use their sum **instead of** the aggregate
-continuing total when reconciling with movement. Pay-item rows are monetary
+continuing total when reconciling with movement. If the item breakdown comes
+back empty, say no item-level change was returned. Pay-item rows are monetary
 evidence, not a business cause. Keep person-level pay out of the answer.
 
 Request the CSV only with `includeCsv: true` for one successful, untruncated
@@ -101,7 +102,9 @@ company result. Preserve its header
 its parts reconcile to `totalDelta`, and omit it otherwise. For follow-up math,
 parse it with a CSV reader and integer arithmetic.
 
-For cost by organization, headquarters, duty, or job, compose reads: call
+For cost by organization, headquarters, duty, or job, skip the bridge and
+compose reads; the ledger also returns a month that is calculated but not yet
+confirmed, so label such a month unconfirmed instead of stopping. Call
 `person.list.read` without a keyword for the permitted people, then
 `payroll.ledger.read` for each selected pay type and sequence in batches of up to 100, group
 each row's `fixed.payTotal` by the row's attribute, and roll organizations up
@@ -120,6 +123,8 @@ missing value. Months are full and inclusive.
 - Monthly pay: `monthly gross base pay × headcount × covered months`.
 - Annual pay: `round half up(annual gross base pay × headcount × covered months ÷ 12)`,
   rounded once to the nearest KRW.
+
+Show the formula with the user's numbers next to each result.
 
 In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory obtained
 by resolving `../../scripts` from this `SKILL.md`, pipe one JSON scenario to
