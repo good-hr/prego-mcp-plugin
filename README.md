@@ -51,21 +51,9 @@ Prego는 내부 API별 도구를 공개하지 않는다. 스킬과 agent는 먼�
 서버 권한·버전·업무 상태 검사를 대체하지 않는다. 접수·계산 완료·최종 확정·외부
 지급은 서로 다르므로 반환 식별자로 결과를 재조회한다. 별도 `prego_operate`는 없다.
 
-### 플러그인으로 설치
+### 공식 MCP Registry
 
-Claude Code는 이 저장소를 마켓플레이스로 추가해 스킬과 MCP 설정을 함께 설치한다.
-
-```sh
-/plugin install prego --marketplace good-hr/prego-mcp-plugin
-```
-
-Gemini CLI는 저장소의 `gemini-extension.json`으로 확장을 설치한 뒤 `/mcp auth prego`로 로그인한다.
-
-```sh
-gemini extensions install https://github.com/good-hr/prego-mcp-plugin
-```
-
-공식 MCP Registry에는 `server.json`(`io.github.good-hr/prego`)으로 원격 서버를 등록한다.
+`server.json`은 공식 MCP Registry에 원격 서버(`io.github.good-hr/prego`)를 등록하는 파일이다. good-hr 조직 멤버가 `mcp-publisher login github` 뒤 `mcp-publisher publish`로 올린다.
 
 ### ChatGPT
 
