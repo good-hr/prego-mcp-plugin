@@ -84,7 +84,9 @@ months to find pay type and sequence candidates. A labor-cost question without a
 named type covers the company's regular monthly pay: call
 `workforce.cost.bridge.read` (or the ledger reads below) once for every regular
 monthly type and sequence present in both months, for example both `월급여`
-and `월급여10`, and report each and their sum. Bonus and other non-monthly types
+and `월급여10`, and report each and their sum. A regular monthly type or
+sequence found in only one month is listed as not comparable, and the sum is
+labeled partial. Bonus and other non-monthly types
 are left out unless the user asks; say so. Do not stop to ask which type. Snapshots may be compared meanwhile. Present the
 payroll-population bridge separately from the workforce snapshot. The bridge
 needs confirmed payroll rows in both months; otherwise it is unavailable.
