@@ -12,8 +12,8 @@ user asked for, read back each one, and report the states separately.
 ## Work policy to payroll
 
 1. **Policy.** Read `attendance.settings.read` for the company's current work
-   policies. Reuse a policy of the same purpose; otherwise create or change it
-   with `attendance.settings.manage`, preserving fields the user did not ask to
+   policies. Create a new policy when the user asks to make one; change an
+   existing policy only when the user names it. Use `attendance.settings.manage`, preserving fields the user did not ask to
    change. A policy may be shared by several companies; state that scope before
    changing it. Read the saved policy back.
 2. **Assignment.** Read `attendance.assignment.read` for the current rules and

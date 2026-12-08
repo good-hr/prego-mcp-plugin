@@ -90,6 +90,11 @@ read the run status and transfer records again. On a blocker or stale version,
 read the current state and report the next supported action instead of
 bypassing the guard.
 
+A request to calculate after a policy or master-data change refreshes
+preparation and then calculates, even when the month already has a result; an
+earlier result does not reflect the change. Do not request final confirmation
+on a result calculated before the change.
+
 When a person is missing from a run after a master-data change, read the
 person's payroll master, adjust the run's targets only on request, refresh
 preparation, and then calculate. Check the confirmed source a downstream step
@@ -132,7 +137,9 @@ role and amount unless the user asks for identifiers.
 
 For an existing item, explain `beforeAmount`, `candidateAmount`, and
 `difference` from the same person's preview, one row per sample you passed:
-role, current, proposed, and difference, or why that row is unavailable. Name
+role, current, proposed, and difference, or why that row is unavailable. A
+sample whose returned values are cut off or missing is unavailable; do not fill
+it in. Name
 the payroll type and sequence the preview actually used; if you passed none,
 do not name one. The baseline is a simulation with
 current settings, not a paid amount. A missing baseline or difference means the
