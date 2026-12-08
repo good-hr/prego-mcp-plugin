@@ -51,6 +51,10 @@ Prego는 내부 API별 도구를 공개하지 않는다. 스킬과 agent는 먼�
 서버 권한·버전·업무 상태 검사를 대체하지 않는다. 접수·계산 완료·최종 확정·외부
 지급은 서로 다르므로 반환 식별자로 결과를 재조회한다. 별도 `prego_operate`는 없다.
 
+### 공식 MCP Registry
+
+`server.json`은 공식 MCP Registry에 원격 서버(`io.github.good-hr/prego`)를 등록하는 파일이다. good-hr 조직 멤버가 `mcp-publisher login github` 뒤 `mcp-publisher publish`로 올린다.
+
 ### ChatGPT
 
 1. ChatGPT의 `Settings > Apps & Connectors > Advanced settings`에서 Developer mode를 켠다.
