@@ -6,7 +6,8 @@ description: "Run Prego payroll work end to end: progress and remaining work, pr
 # Prego payroll
 
 Apply `$prego-interpretation` and the payroll reference returned in
-`referenceSkills`.
+`referenceSkills`. An employee's question about their own pay follows the
+employee self-service rule there, not this workflow.
 
 ## Progress and remaining work
 

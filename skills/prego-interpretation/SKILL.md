@@ -1,6 +1,6 @@
 ---
 name: prego-interpretation
-description: Interpret Prego HR and payroll results faithfully, including scope, readiness, execution, and handoff boundaries. Use with Prego workflow skills; it does not perform an HR workflow itself.
+description: "Interpret Prego HR and payroll results faithfully, including scope, readiness, execution, and handoff boundaries, and route an employee's own pay, attendance, leave, and request-draft questions to self-service capabilities. Use with Prego workflow skills, or alone for '내 실수령액', '내 연차', '재직증명서 신청' questions."
 ---
 
 # Prego interpretation
@@ -75,3 +75,35 @@ the next action and read back its result. On timeout or conflict, inspect curren
 state before retrying; do not repeat a potentially completed write blindly.
 Only execute the stages the user requested. External payment, filing, delivery,
 and permission administration are not implied by a successful Prego operation.
+
+## Employee self-service
+
+An employee asking about their own pay, attendance, leave, or a request draft
+uses only `employee.*` capabilities with their self company scope. Do not
+resolve a person, call an operator payroll or attendance capability, or pass a
+person ID, even when another skill's workflow would otherwise apply.
+
+- Own published pay (“지난달과 이번 달 내 실수령액이 왜 달라?”): discover
+  `employee.payslip.read` and call it once per requested `yearMonth`. Match the
+  payslips by `payTypeName` and `paySequence` and compare their official
+  `netAmount`; if several runs could answer, ask which to compare.
+- Own attendance or leave status: `employee.attendance.read` or
+  `employee.leave.read`.
+- Own certificate, leave, or planned-work **draft**: discover
+  `employee.certificate.request.handoff.read` (certificate) or
+  `employee.attendance.request.handoff.read` (leave, planned work) and use only
+  facts from the conversation. A certificate takes
+  `certificateType: "employment"|"career"` and one explicit purpose (`bank`,
+  `loan`, `visa`, `job`, `tax`, `government`, `other`). Leave takes
+  `kind: "leave"`, `from`, `to`, and only explicitly supplied `usageUnit` or
+  `startTime`; an explicit 오후 반차 is `usageUnit: "HALF_DAY"` with
+  `startTime: "14:00"`. Planned work takes `kind: "planned_work"`, `workDate`,
+  `startTime`, and `endTime`.
+
+Copy the returned eligible `handoff.url` verbatim. It opens a prefilled Prego
+form; it does not create, issue, save, submit, or download anything. Never put a
+reason, person or company ID, attachment, or request ID in `arguments`, and
+never add a query parameter. If a month or balance is unavailable, say so;
+never replace it with zero or infer a cause. If a draft capability is absent
+from discovery, say the connected server cannot create an official draft link
+and direct the employee to open ESS; never construct a URL.
