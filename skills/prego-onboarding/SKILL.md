@@ -15,7 +15,8 @@ organization (`organization.structure.update`), jobs
 (`job.structure.update`), then work policies and payroll items, then employee
 files. Create only the settings the user asks for and read each back. When the
 user asks for test settings without names, use plain test names such as
-"테스트 조직" under the top organization and "테스트 직무", create them, and say
+"테스트 조직" under the top organization, "테스트 직무", and, for a requested
+choice field, "테스트 선택 항목" with values "선택1" and "선택2"; create them, and say
 which names you used instead of stopping to ask. Creating
 settings does not enter employees; answer “직원도 들어간 거야?” from
 `workforce.snapshot.read`, not from the settings you created.

@@ -16,11 +16,13 @@ user asked for, read back each one, and report the states separately.
    existing policy only when the user names it. Use `attendance.settings.manage`, preserving fields the user did not ask to
    change. A policy may be shared by several companies; state that scope before
    changing it. Read the saved policy back.
-2. **Assignment.** Read `attendance.assignment.read` for the current rules and
-   run its no-save validation for the requested people and effective date. Apply
-   only to the requested targets with `attendance.assignment.manage`, then read
-   the assignment back and report the effective date and period. A saved policy
-   is not an applied assignment.
+2. **Assignment.** For named employees, read each one's `PERSON_STATE` on
+   `attendance.assignment.read` at the effective date, then apply with
+   `attendance.assignment.manage` `DIRECT_APPLY_PERSON` from that date, keeping the
+   leave policy the state shows. For an organization or group, preview
+   a new rule with `PREVIEW_DRAFT` (no `ruleId`, which only replaces an existing
+   rule), then save it and run `APPLY`. Read the assignment back and report the
+   effective date and period. A saved policy is not an applied assignment.
 3. **Monthly aggregation.** Read `attendance.monthly-closing.read` for the month.
    On request, run the aggregation with `attendance.monthly-closing.manage` and
    read its result. Aggregation and closing lock are different actions; do not
