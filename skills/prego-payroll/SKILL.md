@@ -30,8 +30,10 @@ For other requests, use:
 - `person.list.read` to resolve exactly one permission-visible employee before
   `payroll.variance.review.read`.
 
-When a pay type or sequence is ambiguous, show the returned candidates and ask
-the user to choose. Do not call a selection-specific tool until the user has
+“월급여”, “이번 급여”, or a pay question with no named type means the regular
+monthly payroll type; when it has exactly one sequence for the month, use it
+and name it. When the user's words still leave several candidates, show them
+and ask the user to choose. Do not call a selection-specific tool until the user has
 chosen, and do not label a candidate as recommended unless the tool explicitly
 returns that meaning. Keep the chosen sequence for the rest of the conversation;
 never substitute another sequence. Use only selections and people returned by
@@ -119,7 +121,9 @@ classifications unless the request changes them.
 
 Discover `payroll.policy.preview.read` without a formula and use its canonical
 variables, functions, and operators exactly. For an edit, pass the existing
-payment-item ID. Select only a few permission-visible samples with
+payment-item ID. An edit keeps the item's current effective start, recurring
+period, payroll-type links, and classifications unless the request names them;
+do not ask for them. Select only a few permission-visible samples with
 `person.list.read`: role-specific rules need target and non-target roles; a
 month-only rule needs payment and non-payment months. Report sample errors,
 unsupported scenarios, and individual overrides; syntax validity is not proof of
@@ -151,9 +155,15 @@ payment preview does not simulate deductions.
 A leaver's mid-year tax settlement and severance pay are separate cases. Resolve
 the person and termination date first, then handle each case with its own
 capability (`payroll.midyear-settlement.read`/`.update`,
-`payroll.retirement.status.read`) and report each case's state separately; one
-case's success is not the leaver's completion. Run only the requested steps
-(source preparation, calculation, payroll link) and read back each. Final
+`payroll.retirement-settlement.read`/`.update`) and report each case's state
+separately; one case's success is not the leaver's completion. If the requested
+case does not exist yet, create it with `CREATE_CASE` from the HR termination
+date, then run the requested steps (source preparation, calculation, payroll
+link) and read back each. Take required inputs such as the case version or tax
+policy version from the reads and the update schema's field descriptions; do
+not ask the user for a value the schema tells you how to derive. When service
+is under one year, say that statutory severance requires one year of continuous
+service and report what the calculation returned. Final
 confirmation or reopening is handed off to the review screen with the case and
 version restored. If the source changed after calculation, read the case's
 freshness and recalculate or reopen only through the supported action.

@@ -13,7 +13,10 @@ For “도입 뭐부터 해?”, read `customer.onboarding.read` and present its
 steps and states in order. Base settings come before people: company settings,
 organization (`organization.structure.update`), jobs
 (`job.structure.update`), then work policies and payroll items, then employee
-files. Create only the settings the user asks for and read each back. Creating
+files. Create only the settings the user asks for and read each back. When the
+user asks for test settings without names, use plain test names such as
+"테스트 조직" under the top organization and "테스트 직무", create them, and say
+which names you used instead of stopping to ask. Creating
 settings does not enter employees; answer “직원도 들어간 거야?” from
 `workforce.snapshot.read`, not from the settings you created.
 
@@ -22,8 +25,8 @@ target company, and which settings to copy. Run each domain's settings import
 preview with the same input and report what would be created, skipped, or
 fail. Execute the import only for what the user confirmed, with the same input,
 then read the target settings back. Partial success or skipped items are not a
-full sync, and the source company is never changed. Copying settings is not
-employee data migration or file upload.
+full sync, and the source company is never changed. Tell the user that copying
+settings does not move employee data or upload files.
 
 ## Employee and payroll files
 

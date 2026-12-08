@@ -44,8 +44,10 @@ the change", collect signals yourself instead of asking which area to check:
   `payroll.prepare.readiness.read` for every returned payroll type, and
   `payroll.downstream.status.read`. Order by deadline, report leave-promotion
   notice status and passed deadlines, and name areas you did not read.
-- Hires and leavers: `person.lifecycle.readiness.read` for every scheduled case
-  the tool returns; do not cut the window at month end.
+- Hires and leavers: `person.lifecycle.readiness.read` from the earliest open
+  case through the end of the company's current month, the latest date the tool
+  accepts. Report every case it returns, and say that hires or leavers
+  scheduled after this month are outside what Prego returns.
 - After an organization change: `organization.structure.read` and
   `workforce.snapshot.read`, then `person.list.read` only for people whose
   primary organization is inactive or unassigned. List active organizations
@@ -77,9 +79,11 @@ person-level evidence links them.
 
 ## Labor-cost change
 
-Resolve exactly one company. Use `payroll.prepare.readiness.read` to show pay
-type and sequence candidates when the selection is not explicit; when several
-are returned, ask the user to choose before calling
+Resolve exactly one company. Read `payroll.prepare.readiness.read` for both
+months to find pay type and sequence candidates. A labor-cost question without a
+named type means the regular monthly payroll type; when the candidates leave
+exactly one regular monthly sequence per month, use it and name it. Ask only
+when the user's words leave several candidates, then call
 `workforce.cost.bridge.read`. Snapshots may be compared meanwhile. Present the
 payroll-population bridge separately from the workforce snapshot. Both months
 must contain confirmed payroll rows; otherwise the comparison is unavailable.

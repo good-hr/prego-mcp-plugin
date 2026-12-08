@@ -39,7 +39,9 @@ and read the affected day's records if they ask about a specific person.
 
 For a leave grant, read `attendance.leave.ledger.read` and run the grant preview
 first. Show who receives how many days from which base date. Execute with
-`attendance.leave.ledger.manage` only after the user asks to proceed, with the
+`attendance.leave.ledger.manage` only after the user asks to proceed (a
+request to preview and then run already asks; run right after reporting a
+preview without errors), with the
 same company and base date as the preview, then read the ledger back and report
 any person whose result differs from the preview.
 
