@@ -81,10 +81,11 @@ person-level evidence links them.
 
 Resolve exactly one company. Read `payroll.prepare.readiness.read` for both
 months to find pay type and sequence candidates. A labor-cost question without a
-named type means the regular monthly payroll type; when the candidates leave
-exactly one regular monthly sequence per month, use it and name it. Ask only
-when the user's words leave several candidates, then call
-`workforce.cost.bridge.read`. Snapshots may be compared meanwhile. Present the
+named type covers the company's regular monthly pay: call
+`workforce.cost.bridge.read` (or the ledger reads below) once for every regular
+monthly type and sequence present in both months, for example both `월급여`
+and `월급여10`, and report each and their sum. Bonus and other non-monthly types
+are left out unless the user asks; say so. Do not stop to ask which type. Snapshots may be compared meanwhile. Present the
 payroll-population bridge separately from the workforce snapshot. Both months
 must contain confirmed payroll rows; otherwise the comparison is unavailable.
 
@@ -102,7 +103,7 @@ parse it with a CSV reader and integer arithmetic.
 
 For cost by organization, headquarters, duty, or job, compose reads: call
 `person.list.read` without a keyword for the permitted people, then
-`payroll.ledger.read` for the same pay selection in batches of up to 100, group
+`payroll.ledger.read` for each selected pay type and sequence in batches of up to 100, group
 each row's `fixed.payTotal` by the row's attribute, and roll organizations up
 through `organization.structure.read`. Reconcile with the ledger or bridge
 totals and report unmatched rows and truncation; a mismatch makes the result
