@@ -103,7 +103,12 @@ answer with the transfer-file state only; Prego cannot show that the bank paid.
 A request to calculate after a policy or master-data change refreshes
 preparation and then calculates, even when the month already has a result; an
 earlier result does not reflect the change. Do not request final confirmation
-on a result calculated before the change.
+on a result calculated before the change. When a calculation batch fails
+because the input changed after preparation was completed, follow the
+returned guidance: reopen and complete preparation again, calculate again, and
+read the batch result; a failure is not the end of the requested calculation.
+When the user asks to confirm with a payment date, finish the calculation first
+and then send the final confirmation request with that date.
 
 When a person is missing from a run after a master-data change, read the
 person's payroll master, adjust the run's targets only on request, refresh
@@ -191,7 +196,11 @@ separately; one case's success is not the leaver's completion. If the requested
 case does not exist yet, create it with `CREATE_CASE` from the HR termination
 date; a severance case needs a severance target, so when the read returns none,
 register one with `ADD_TARGET` first. Then run the requested steps (source
-preparation, calculation) and read back each. The payroll link needs a confirmed
+preparation, calculation) and read back each. A request to proceed runs
+`CREATE_SOURCE` and `CALCULATE` for every requested case even when a result
+exists; if the response's `semantics.outcome` says the existing result came
+back, report that. Calculate every kind whose source you prepared (for example
+both social insurance and income tax). The payroll link needs a confirmed
 case: link and read it back only when the read shows the case confirmed;
 otherwise say the link follows confirmation on the review screen. If a
 calculation leaves the case needing recalculation because its source is stale,
@@ -203,7 +212,10 @@ service and report what the calculation returned. Final
 confirmation or reopening is handed off to the review screen that opens the case, with the case version you
 read named in the answer. If the source changed after calculation, read every
 open case's freshness (both mid-year and severance), say the earlier calculation
-is out of date, and recalculate or reopen only through the supported action. Report the calculation basis the read
+is out of date, and recalculate or reopen only through the supported action.
+When the user says the source changed but freshness still reads current,
+prepare each case's source again and calculate, then read freshness back; the
+new source captures the change. Report the calculation basis the read
 returns (service days, daily wage, benefit, tax, net payment).
 
 For “6월 말과 7월 말에 그만두면 얼마 차이야?”, do not create, calculate, or
