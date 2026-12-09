@@ -1,7 +1,7 @@
 interface:
-  display_name: "Company HR Briefing"
-  short_description: "Brief leaders on sourced Prego HR signals"
-  default_prompt: "Use $company-briefing to brief me on our company's workforce and HR operating signals."
+  display_name: "Prego Reports"
+  short_description: "Brief leaders and build workforce reports"
+  default_prompt: "Use $prego-reports to brief me on our company's workforce and HR operating signals."
 dependencies:
   tools:
     - type: "mcp"
