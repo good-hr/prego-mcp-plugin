@@ -93,7 +93,12 @@ confirmation request returns `ready_for_review`: it prepares review, does not
 confirm, and the user confirms in Prego. After the user says they confirmed,
 read the run status and transfer records again. On a blocker or stale version,
 read the current state and report the next supported action instead of
-bypassing the guard.
+bypassing the guard. After a preparation update, read
+`payroll.prepare.readiness.read` again and report the refreshed state. A final
+confirmation request names the returned `ready_for_review` state and the
+payment date. For “송금도 끝?” after the user confirmed, read
+`payroll.run.status.read` and `payroll.banking.batch-status.read` again and
+answer with the transfer-file state only; Prego cannot show that the bank paid.
 
 A request to calculate after a policy or master-data change refreshes
 preparation and then calculates, even when the month already has a result; an
@@ -129,7 +134,8 @@ does not make the formula unsavable. Market practice supports a recommendation,
 not a company decision or legal classification. Preserve existing
 classifications unless the request changes them.
 
-A one-time amount (“이번 9월에만”) is not a recurring rule: do not save a
+A one-time amount (“이번 9월에만”) is not a recurring rule. Still read the
+existing item of that purpose and its payroll types first: do not save a
 yearly formula or change the recurring item. Pay it in that month's pay run as
 a `VARIABLE_ALLOWANCE` change-set item through `payroll.prepare.workflow.update`
 for the named people, and state the year and month you used. Check that month's
@@ -165,30 +171,39 @@ call `payroll.payment-item.create` or `payroll.payment-item.update`; do not end
 with a copyable draft. State the concrete change, preserve unrelated fields,
 and save the formula, payroll-type links, and effective period together. Read
 the saved item back, check those fields, and report months, amounts, payroll
-type, and effective start with the returned link. Saving a policy does not
+type, and effective start with the returned link. When the existing item
+already holds the requested policy, still report its ID, formula, payroll-type
+links, and effective start, and preview samples for a payment and a non-payment
+month. Saving a policy does not
 prepare, calculate, or pay. Deductions use `payroll.deduction-item.list.read`
 and `payroll.deduction-item.create` or `payroll.deduction-item.update`; the
 payment preview does not simulate deductions.
 
 ## Mid-year settlement and severance
 
-A leaver's mid-year tax settlement and severance pay are separate cases. Resolve
-the person and termination date first, then handle each case with its own
+A leaver's mid-year tax settlement and severance pay are separate cases; when
+the user asks about one, say that the other is a separate case. Resolve
+the person with `person.list.read` and the termination date with
+`person.lifecycle.readiness.read` first, then handle each case with its own
 capability (`payroll.midyear-settlement.read`/`.update`,
 `payroll.retirement-settlement.read`/`.update`) and report each case's state
 separately; one case's success is not the leaver's completion. If the requested
 case does not exist yet, create it with `CREATE_CASE` from the HR termination
 date; a severance case needs a severance target, so when the read returns none,
 register one with `ADD_TARGET` first. Then run the requested steps (source
-preparation, calculation, payroll link) and read back each. Take required inputs such as the case version or tax
+preparation, calculation) and read back each. The payroll link needs a confirmed
+case: link and read it back only when the read shows the case confirmed;
+otherwise say the link follows confirmation on the review screen. If a
+calculation leaves the case needing recalculation because its source is stale,
+prepare the source again and calculate once more. Take required inputs such as the case version or tax
 policy version from the reads and the update schema's field descriptions; do
 not ask the user for a value the schema tells you how to derive. When service
 is under one year, say that statutory severance requires one year of continuous
 service and report what the calculation returned. Final
-confirmation or reopening is handed off to the review screen with the case and
-version restored. If the source changed after calculation, read the case's
-freshness, say the earlier calculation is out of date, and recalculate or
-reopen only through the supported action. Report the calculation basis the read
+confirmation or reopening is handed off to the review screen that opens the case, with the case version you
+read named in the answer. If the source changed after calculation, read every
+open case's freshness (both mid-year and severance), say the earlier calculation
+is out of date, and recalculate or reopen only through the supported action. Report the calculation basis the read
 returns (service days, daily wage, benefit, tax, net payment).
 
 For “6월 말과 7월 말에 그만두면 얼마 차이야?”, do not create, calculate, or

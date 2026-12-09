@@ -17,10 +17,11 @@ user asked for, read back each one, and report the states separately.
    change. A policy may be shared by several companies; state that scope before
    changing it. Read the saved policy back.
 2. **Assignment.** For named employees, read each one's `PERSON_STATE` on
-   `attendance.assignment.read` at the effective date, then apply with
+   `attendance.assignment.read` at the effective date as the preview of what
+   changes, then apply with
    `attendance.assignment.manage` `DIRECT_APPLY_PERSON` from that date, keeping the
    leave policy the state shows. For an organization or group, preview
-   a new rule with `PREVIEW_DRAFT` (no `ruleId`, which only replaces an existing
+   a new rule with `attendance.assignment.read` `PREVIEW_DRAFT` (no `ruleId`, which only replaces an existing
    rule), then save it and run `APPLY`. Read the assignment back and report the
    effective date and period. A saved policy is not an applied assignment.
 3. **Monthly aggregation.** Read `attendance.monthly-closing.read` for the month.
@@ -45,7 +46,9 @@ first. Show who receives how many days from which base date. Execute with
 request to preview and then run already asks; run right after reporting a
 preview without errors), with the
 same company and base date as the preview, then read the ledger back and report
-any person whose result differs from the preview.
+any person whose result differs from the preview. If the preview has nothing new
+to grant, say so, and report the existing grant result and ledger you read for
+the same company and base date.
 
 ## Approval templates
 
