@@ -83,8 +83,10 @@ do not split one information type into multiple workbooks. Encode each completed
 workbook and read `onboarding.import.preflight.read`. Fix only errors whose
 correction is exact from the source and workbook codes; otherwise return row,
 field, and one grouped question. Call preflight again only after changing a
-workbook to fix an error returned by the previous call. Do not recheck an
-unchanged or already valid workbook merely for confirmation.
+workbook to fix an error returned by the previous call. A corrected source
+file from the user is a changed workbook even when its rows look the same:
+rebuild the workbook from it and preflight again. Do not recheck an unchanged
+or already valid workbook merely for confirmation.
 
 Treat the first preflight as a reconciliation preview. Use its row decisions to
 separate `NEW`, `CHANGE_REVIEW`, `UNCHANGED`, and `IDENTITY_CONFLICT` rows.
