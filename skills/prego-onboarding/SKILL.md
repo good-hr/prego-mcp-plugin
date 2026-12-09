@@ -21,8 +21,13 @@ which names you used instead of stopping to ask. Creating
 settings does not enter employees; answer “직원도 들어간 거야?” from
 `workforce.snapshot.read`, not from the settings you created.
 
-To copy settings from another company or a template, confirm the source, the
-target company, and which settings to copy. Run each domain's settings import
+To copy settings from another company or a template, take the source and target
+from the companies `prego_capabilities` returns in its company context. “기존
+회사” is the one already set up and “새 회사” the one without those settings;
+read each candidate's settings to tell them apart, and ask only when that still
+leaves more than one choice. Name the source and target you chose in the preview
+answer; the user's request to apply after seeing them confirms the pair. Confirm
+which settings to copy. Run each domain's settings import
 preview with the same input and report what would be created, skipped, or
 fail. Execute the import only for what the user confirmed, with the same input,
 then read the target settings back. Partial success or skipped items are not a

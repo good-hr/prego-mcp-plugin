@@ -71,10 +71,22 @@ before changing it. A setup checklist mark is not proof the underlying setup ran
 
 Settings saved, rules applied, calculation accepted, calculation completed, and
 result confirmed are different outcomes. Carry returned IDs and versions into
-the next action and read back its result. On timeout or conflict, inspect current
+the next action and read back its result; when the read takes `ids`, read back
+only the saved items and quote the stored values. On timeout or conflict, inspect current
 state before retrying; do not repeat a potentially completed write blindly.
 Only execute the stages the user requested. External payment, filing, delivery,
 and permission administration are not implied by a successful Prego operation.
+
+Before creating, look for an existing resource with the requested name or
+purpose. If it already holds the requested values, do not create a duplicate or
+save the same values again: read it back and report, value by value, that it
+already matches. If only some values of a resource the user asked to change
+differ, change only those. A write the
+server rejects (for example an automatic review rejection) is a result: report
+that it was rejected and the returned reason, not only that it is unconfirmed.
+For a later question about state that can change outside the chat
+(confirmation, transfer files, a case's freshness), read it again instead of
+repeating an earlier answer.
 
 ## Employee self-service
 
