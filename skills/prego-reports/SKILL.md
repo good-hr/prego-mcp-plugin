@@ -61,7 +61,11 @@ the change", collect signals yourself instead of asking which area to check:
 Read `workforce.snapshot.read` for the requested as-of date, and once for each
 date of a requested comparison. Keep `includeIdle: false` and the default
 hierarchy levels unless the user asks otherwise; omit `orgLevel` and `jobLevel`
-for defaults and never send `0`. One call returns organization, position, job,
+for defaults and never send `0`. The one exception is a level the user
+names: for teams as well as headquarters (“본부·팀별”), read once more with
+`orgLevel` one deeper than the returned default level; for job families or
+groups (“직군별”), use the `jobLevel` that returns them. For teams, roll teams up to headquarters through
+`parentOrganizationId`, and name any headquarters with no team below it. One call returns organization, position, job,
 and employment charts; do not enumerate level combinations. Use the returned
 labels, counts, totals, unclassified counts, and reconciliation only; roll
 organizations up only through returned `parentOrganizationId` links.
