@@ -94,9 +94,10 @@ confirm, and the user confirms in Prego. After the user says they confirmed,
 read the run status and transfer records again. On a blocker or stale version,
 read the current state and report the next supported action instead of
 bypassing the guard. After a preparation update, read
-`payroll.prepare.readiness.read` again and report the refreshed state. A final
-confirmation request names the returned `ready_for_review` state and the
-payment date. For “송금도 끝?” after the user confirmed, read
+`payroll.prepare.readiness.read` again and report the refreshed state. When the
+user asks to confirm with a payment date, finish the calculation first, then
+send the final confirmation request with that date and name the returned
+`ready_for_review` state and the date. For “송금도 끝?” after the user confirmed, read
 `payroll.run.status.read` and `payroll.banking.batch-status.read` again and
 answer with the transfer-file state only; Prego cannot show that the bank paid.
 
@@ -107,8 +108,6 @@ on a result calculated before the change. When a calculation batch fails
 because the input changed after preparation was completed, follow the
 returned guidance: reopen and complete preparation again, calculate again, and
 read the batch result; a failure is not the end of the requested calculation.
-When the user asks to confirm with a payment date, finish the calculation first
-and then send the final confirmation request with that date.
 
 When a person is missing from a run after a master-data change, read the
 person's payroll master, adjust the run's targets only on request, refresh
@@ -202,20 +201,18 @@ exists; if the response's `semantics.outcome` says the existing result came
 back, report that. Calculate every kind whose source you prepared (for example
 both social insurance and income tax). The payroll link needs a confirmed
 case: link and read it back only when the read shows the case confirmed;
-otherwise say the link follows confirmation on the review screen. If a
-calculation leaves the case needing recalculation because its source is stale,
-prepare the source again and calculate once more. Take required inputs such as the case version or tax
+otherwise say the link follows confirmation on the review screen. Take required inputs such as the case version or tax
 policy version from the reads and the update schema's field descriptions; do
 not ask the user for a value the schema tells you how to derive. When service
 is under one year, say that statutory severance requires one year of continuous
 service and report what the calculation returned. Final
 confirmation or reopening is handed off to the review screen that opens the case, with the case version you
 read named in the answer. If the source changed after calculation, read every
-open case's freshness (both mid-year and severance), say the earlier calculation
-is out of date, and recalculate or reopen only through the supported action.
-When the user says the source changed but freshness still reads current,
-prepare each case's source again and calculate, then read freshness back; the
-new source captures the change. Report the calculation basis the read
+open case's freshness (both mid-year and severance) and say the earlier
+calculation is out of date. When a case needs recalculation, or the user says
+the source changed while freshness still reads current, prepare that case's
+source again, calculate, and read freshness back; the new source captures the
+change. Reopen only through the supported action. Report the calculation basis the read
 returns (service days, daily wage, benefit, tax, net payment).
 
 For “6월 말과 7월 말에 그만두면 얼마 차이야?”, do not create, calculate, or
