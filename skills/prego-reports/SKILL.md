@@ -148,6 +148,8 @@ comparison write the scenarios as a JSON array and run
 `node "$PREGO_SCRIPT_DIR/hiring-budget-comparison-html.mjs" --scenarios scenarios.json --output comparison.html`.
 Elsewhere return a CSV with
 `scenario,startMonth,endMonth,coveredMonths,headcount,monthlyGrossBasePay,annualGrossBasePay,incrementalGrossBasePay,currency,exclusions`.
+When you write the CSV to a file, also put its rows in the answer as a `csv`
+code block: the user may not be able to open a local path.
 State that employer contributions, severance accrual, bonus, overtime, tax,
 equity, and recruiting cost are excluded, that this is not an approved or
 remaining budget, and never infer a hire's pay from employee payroll data.
