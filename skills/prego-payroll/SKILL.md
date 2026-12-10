@@ -148,7 +148,10 @@ yearly formula or change the recurring item. Pay it in that month's pay run as
 a `VARIABLE_ALLOWANCE` change-set item through `payroll.prepare.workflow.update`
 for the named people, and state the year and month you used. Check that month's
 pay run first; if it is already confirmed, say the amount cannot reach it and
-offer the next open pay run.
+offer the next open pay run. If the people or the year are missing, ask for
+them and, in the same answer, name this path and the pay run it would use. A
+pay run read that returns `no_data` means no run exists for that month, not a
+permission gap.
 
 Discover `payroll.policy.preview.read` without a formula and use its canonical
 variables, functions, and operators exactly. When the user names a month and
