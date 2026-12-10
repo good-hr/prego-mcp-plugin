@@ -64,10 +64,14 @@ Then take the run's target people from `person.list.read` and read
 `payroll.ledger.read` for the current and previous month with the same people,
 payroll type, and sequence, in batches of up to 100 people. Compare item
 changes, one-sided values, and missing rows, and report the number of people
-covered. A change alone is not a calculation error unless calculation
-provenance or an issue record says so. For a named person, use
-`payroll.variance.review.read` and explain only from returned item deltas and
-calculation provenance; do not invent a business cause. End with the
+covered. Show each flagged person's changed items with the previous amount,
+the current amount, and the difference; a one-sided value shows the other side
+as absent, not zero. A change alone is not a calculation error unless
+calculation provenance or an issue record says so. When the user asks why, or
+names a person, read `payroll.variance.review.read` for each flagged or named
+person and explain only from returned item deltas and calculation provenance;
+when it returns no basis, say the cause is not confirmed in Prego. Do not
+invent a business cause. End with the
 `payroll.run.status.read` handoff, where the result is reviewed and confirmed.
 
 In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory
@@ -144,7 +148,10 @@ yearly formula or change the recurring item. Pay it in that month's pay run as
 a `VARIABLE_ALLOWANCE` change-set item through `payroll.prepare.workflow.update`
 for the named people, and state the year and month you used. Check that month's
 pay run first; if it is already confirmed, say the amount cannot reach it and
-offer the next open pay run.
+offer the next open pay run. If the people or the year are missing, ask for
+them and, in the same answer, name this path and the pay run it would use. A
+pay run read that returns `no_data` means no run exists for that month, not a
+permission gap.
 
 Discover `payroll.policy.preview.read` without a formula and use its canonical
 variables, functions, and operators exactly. When the user names a month and
