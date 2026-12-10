@@ -12,7 +12,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Prego",
-    "shortDescription": "Your AI, now your HR manager",
+    "shortDescription": "HR platform for people and AI",
     "longDescription": "Brief leaders and build workforce reports, review and run payroll work and allowance setup, carry attendance setup through to payroll, and prepare official onboarding workbooks, with Prego evidence and truthful screen handoffs.",
     "developerName": "Prego",
     "category": "Productivity",
@@ -92,7 +92,7 @@
       "publication": {
         "translations": {
           "ko-KR": {
-            "subtitle": "쓰던 AI 그대로, 우리 회사 인사담당자로"
+            "subtitle": "사람과 AI를 잇는 HR 플랫폼"
           }
         }
       }
