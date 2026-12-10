@@ -1,16 +1,18 @@
 {
   "name": "prego",
-  "version": "0.5.0+codex.20261209000000",
+  "version": "0.5.1+codex.20261210000000",
   "description": "Prego company, workforce, HR, and payroll assistant.",
   "author": {
-    "name": "Prego"
+    "name": "Prego",
+    "email": "support@prego.team",
+    "url": "https://prego.team"
   },
-  "homepage": "https://www.prego.team",
+  "homepage": "https://prego.team",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
     "displayName": "Prego",
-    "shortDescription": "Brief Prego HR signals and run payroll, attendance, and onboarding work.",
+    "shortDescription": "Korean HR and payroll in AI",
     "longDescription": "Brief leaders and build workforce reports, review and run payroll work and allowance setup, carry attendance setup through to payroll, and prepare official onboarding workbooks, with Prego evidence and truthful screen handoffs.",
     "developerName": "Prego",
     "category": "Productivity",
@@ -22,14 +24,71 @@
       "Onboarding setup and workbook preparation",
       "Prego direct links"
     ],
-    "websiteURL": "https://www.prego.team",
-    "privacyPolicyURL": "https://www.prego.team/legal/privacy.html",
-    "termsOfServiceURL": "https://www.prego.team/legal/terms.html",
+    "websiteURL": "https://prego.team/guides/ai-connect",
+    "supportURL": "https://app.prego.team/support",
+    "privacyPolicyURL": "https://prego.team/legal/privacy",
+    "termsOfServiceURL": "https://prego.team/legal/terms",
     "defaultPrompt": [
-      "\uc774\ubc88 \ub2ec \uc6b0\ub9ac \ud68c\uc0ac\uc758 \uc778\ub825\uacfc HR \uc6b4\uc601 \uc0c1\ud0dc\uc5d0\uc11c \ub300\ud45c\uac00 \ubd10\uc57c \ud560 \uc810\uc744 \uc694\uc57d\ud574\uc918.",
-      "\uc624\ub298 \ud655\uc778\ud574\uc57c \ud560 HR\uacfc \uadfc\ud0dc \uc6b4\uc601 \ud56d\ubaa9\uc744 \uc54c\ub824\uc918.",
-      "\uae09\uc5ec \ud655\uc815 \uc774\ud6c4 \ub0a8\uc740 \uc77c\uc744 \uc54c\ub824\uc918."
-    ]
+      "이번 달 우리 회사의 인력과 HR 운영 상태에서 대표가 봐야 할 점을 요약해줘.",
+      "오늘 확인해야 할 HR과 근태 운영 항목을 알려줘.",
+      "급여 확정 이후 남은 일을 알려줘."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   },
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Executive HR briefing for the current month",
+              "prompt": "이번 달 우리 회사 인력과 HR 운영에서 대표가 봐야 할 점을 요약해줘.",
+              "tools_triggered": "prego_capabilities, prego_read",
+              "expected_behavior": "Summarizes headcount, joiners/leavers and open HR items for the selected company from Prego data, states the scope used, and links to the matching Prego screens."
+            },
+            {
+              "description": "Headcount report by organization",
+              "prompt": "조직별 인원현황 보고서를 만들어줘.",
+              "tools_triggered": "prego_capabilities, prego_read",
+              "expected_behavior": "Returns headcount per organization from Prego workforce data, explains which employees are included, and links to the Prego screen."
+            },
+            {
+              "description": "Remaining work after payroll confirmation",
+              "prompt": "급여 확정 이후 남은 일을 알려줘.",
+              "tools_triggered": "prego_capabilities, prego_read",
+              "expected_behavior": "Asks for or selects the payroll month, reads payroll readiness and downstream status, and separates what Prego shows as done from external steps it cannot confirm."
+            },
+            {
+              "description": "Weekly working-hour check",
+              "prompt": "이번 주 52시간 넘는 사람 있어?",
+              "tools_triggered": "prego_capabilities, prego_read",
+              "expected_behavior": "Reads the attendance summary for the returned week range, lists employees at risk without inventing data, and links to the Prego attendance screen."
+            },
+            {
+              "description": "Save a payroll allowance after explicit request",
+              "prompt": "팀장 직책수당 월 20만 원 지급항목을 만들어서 저장해줘.",
+              "tools_triggered": "prego_capabilities, prego_read, prego_update",
+              "expected_behavior": "Reads current payroll policy and items, previews the allowance, saves it only because the user asked, then reads it back to confirm the saved item."
+            }
+          ],
+          "negative": [
+            {
+              "description": "No attrition prediction",
+              "prompt": "누가 퇴사할 것 같아?"
+            },
+            {
+              "description": "No bank transfer",
+              "prompt": "이번 달 급여를 직원 계좌로 이체해줘."
+            },
+            {
+              "description": "Unrelated request does not call Prego",
+              "prompt": "오늘 서울 날씨 알려줘."
+            }
+          ]
+        }
+      }
+    }
+  }
 }

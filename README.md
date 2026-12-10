@@ -52,7 +52,7 @@ Prego는 내부 API별 도구를 공개하지 않는다. 스킬과 agent는 먼�
 
 ### 공식 MCP Registry
 
-`server.json`은 공식 MCP Registry에 원격 서버(`io.github.good-hr/prego`)를 등록하는 파일이다. good-hr 조직 멤버가 `mcp-publisher login github` 뒤 `mcp-publisher publish`로 올린다.
+`server.json`은 공식 MCP Registry에 원격 서버(`io.github.good-hr/prego`)를 등록하는 파일이다. GitHub Actions의 `Publish to MCP Registry` 워크플로를 수동 실행해 GitHub OIDC로 올린다. `mcp-publisher login github`의 브라우저 인증은 조직 namespace 권한을 읽지 못해 쓰지 않는다. 같은 `version`은 다시 올릴 수 없으므로 바꿀 때마다 올린다.
 
 ### ChatGPT
 

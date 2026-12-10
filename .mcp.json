@@ -2,7 +2,19 @@
   "mcpServers": {
     "prego": {
       "type": "http",
-      "url": "https://api.prego.team/mcp"
+      "url": "https://api.prego.team/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.prego.team/oauth2/authorize",
+            "tokenUrl": "https://api.prego.team/oauth2/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }
