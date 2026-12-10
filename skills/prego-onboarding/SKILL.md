@@ -123,8 +123,9 @@ When the user says they uploaded the files, do not take that statement as
 evidence. Read `workforce.snapshot.read` and `hr.operations.summary.read` for
 registered headcount and missing required information, and
 `payroll.prepare.readiness.read` for payroll preparation, and report each
-separately. For payroll preparation, read the month of the uploaded employees'
-hire dates, each month when they span several. When readiness returns
+separately. For payroll preparation, read the pay month being prepared: the
+month the user named, otherwise the company's current month. Add a new hire's
+hire month only when it is later than that month. When readiness returns
 `selection_required`, read it again once per returned payroll candidate and
 report each type's state instead of asking which type to use. These aggregates
 do not prove that every migrated row was applied.
