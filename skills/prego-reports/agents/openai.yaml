@@ -1,0 +1,13 @@
+interface:
+  display_name: "Prego Reports"
+  short_description: "Brief leaders and build workforce reports"
+  default_prompt: "Use $prego-reports to brief me on our company's workforce and HR operating signals."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "prego"
+      description: "Prego workforce and HR operations MCP server"
+      transport: "streamable_http"
+      url: "https://api.prego.team/mcp"
+policy:
+  allow_implicit_invocation: true

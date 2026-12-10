@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.good-hr/prego",
+  "title": "Prego HR",
+  "description": "Korean HR and payroll: read workforce, attendance and payroll data and run allowed HR tasks.",
+  "version": "0.5.1",
+  "websiteUrl": "https://prego.team/guides/ai-connect",
+  "repository": {
+    "url": "https://github.com/good-hr/prego-mcp-plugin",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.prego.team/mcp"
+    }
+  ]
+}

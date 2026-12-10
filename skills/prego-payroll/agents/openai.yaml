@@ -1,0 +1,13 @@
+interface:
+  display_name: "Prego Payroll"
+  short_description: "Run payroll review, policy setup, and settlement cases"
+  default_prompt: "Use $prego-payroll to check what is left before confirming this month's payroll."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "prego"
+      description: "Prego payroll MCP server"
+      transport: "streamable_http"
+      url: "https://api.prego.team/mcp"
+policy:
+  allow_implicit_invocation: true

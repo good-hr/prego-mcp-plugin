@@ -1,0 +1,124 @@
+# Prego MCP plugin
+
+Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 조회하고,
+보고서 작성과 운영 점검 뒤 근거가 되는 Prego 화면으로 이동하는 플러그인이다.
+허용된 설정 편집과 근태 마감·급여 준비·계산·정산·확정도 같은 MCP에서 실행한다.
+
+## 제공 스킬
+
+- `prego-reports`: 대표·인사 총괄 브리핑, 조직·직위·직무 인원현황 보고서, 인원·인건비 변화 설명, 입력한 인원·급여·월로 기본급 채용안 비교
+- `prego-payroll`: 급여 진행·남은 일, 확정 전 대상 검토, 지급·공제 정책 검증과 저장, 중도정산·퇴직금 사례
+- `prego-attendance`: 근무제 설정·배정·월 집계·급여 반영, 쉬는 날 추가와 연차 부여
+- `prego-appointments`: 조직개편과 여러 사원의 이동·승진·직책 변경을 발령일 하나의 발령안으로 저장·검증하고 시행은 Prego 화면으로 인계
+- `prego-onboarding`: 도입 순서와 기초 설정·설정 가져오기, 공식 사원·급여 업로드 파일 생성과 비저장 사전검증
+- `prego-interpretation`: 위 스킬과 함께 쓰는 결과 해석 규칙. 회사 범위·준비 상태·실행 결과·화면 인계를 응답 그대로 전하고, 구성원 본인의 급여·근태·휴가 조회와 신청 초안 링크를 `employee.*` capability로만 처리한다
+
+플러그인은 `https://api.prego.team/mcp`만 사용한다. Prego 로그인과 외부 앱 연결 확인을 거치며, 접근 가능한 회사·기능·데이터 범위는 매 discovery와 호출마다 Prego가 다시 확인한다. `권한 관리` 권한이 있는 사용자는 `외부 서비스 연동 > AI 연결`에서 서비스별 조회·수정 허용 상태를 관리하며, 연결은 외부 서비스에서도 해제할 수 있다. 설정·실행 지원 여부와 입력은 현재 서버의 capability를 따른다. 정책 preview와 온보딩 사전검증은 비저장이며, 실제 은행 지급·외부 신고·전자서명·권한 변경은 지원하지 않는다. 화면 링크는 제품이 소비하는 회사·기간·탭·필터만 복원한다.
+
+구성원의 공개된 급여·근태·휴가 **조회**와 증명서·휴가·사전근무 **초안 링크**는 발견된 `employee.*.read` capability를 `prego_read`로 호출한다. 작성 링크 capability(`employee.certificate.request.handoff.read`, `employee.attendance.request.handoff.read`)가 서버가 신뢰한 앱 문맥의 미리 채운 ESS 링크를 반환할 때만 그 링크를 그대로 제공한다. 파일 발급·다운로드와 신청 접수·제출은 주장하지 않는다.
+
+채용 기본급 비교기는 사용자 입력만 쓰는 로컬 도구다. 코드 실행이 가능한 호스트에서는 `node scripts/hiring-budget-calculator.mjs`로 JSON 또는 CSV를 만들고, `node scripts/hiring-budget-comparison-html.mjs --output comparison.html`로 네트워크 없는 비교 화면을 만들 수 있다. 이 도구는 MCP Apps나 승인 예산 연동이 아니다.
+
+외부 AI가 반환 데이터를 저장·처리·국외이전하는 조건은 고객사가 선택한 서비스의 정책과 계약을 따른다. Prego MCP 감사 이벤트에는 호출 주체·외부 앱·tool·건수·상태만 남기며 prompt, tool 인자, 응답 payload는 저장하지 않는다.
+
+## 연결
+
+모든 client는 Prego OAuth의 단일 `prego:mcp` scope로 연결한다. 조회·수정 허용은
+OAuth scope가 아니라 `외부 서비스 연동 > AI 연결`의 서비스 정책과 기존 SaaS의
+앱·자료·사람 범위 권한으로 결정한다. 관리자가 서비스를 끄면 새 연결, token 갱신,
+기존 token을 사용한 호출이 모두 거부된다.
+
+## MCP 도구 계약
+
+Prego는 내부 API별 도구를 공개하지 않는다. 스킬과 agent는 먼저
+`prego_capabilities`로 현재 회사 맥락과 허용 capability를 확인한 뒤, 각
+목록에서 고른 `capabilityId`를 같은 탐색 도구에 지정해 상세 입력 schema를 받는다.
+그 형식에 맞춰 `prego_read` 또는 `prego_update`를 호출한다.
+
+본인 공개 급여·근태·휴가 질문과 증명서·휴가·사전근무 **초안**에는 `employee` 도메인의 권한 있는 capability를 탐색하고 `prego_read`로 호출한다. 선택 회사와 월 또는 기준일만 지정하며 사원 ID를 입력받지 않는다. 초안은 작성 링크 capability가 반환한 링크만 연다. 본인 조회를 사용할 수 없을 때 관리자 대장이나 사원 검색으로 전환하지 않는다.
+
+허용되지 않았거나 반환되지 않은 capability ID는 호출할 수 없다.
+
+| Tool                 | 용도                                  | 확인 방식                              |
+| -------------------- | ------------------------------------- | -------------------------------------- |
+| `prego_capabilities` | 회사 맥락과 권한 기반 capability 탐색 | 조회                                   |
+| `prego_read`         | 허용된 조회 capability 실행           | 조회                                   |
+| `prego_update`       | 허용된 설정 변경·마감·계산·정산·확정  | 명시한 작업과 기존 업무 상태·권한 검사 |
+
+`prego_update`는 destructive MCP tool이다. agent는 현재 값과 대상·기간을 확인하고
+사용자가 요청한 변경만 실행한다. annotation은 client의 확인을 돕는 힌트이며
+서버 권한·버전·업무 상태 검사를 대체하지 않는다. 접수·계산 완료·최종 확정·외부
+지급은 서로 다르므로 반환 식별자로 결과를 재조회한다. 별도 `prego_operate`는 없다.
+
+### 공식 MCP Registry
+
+`server.json`은 공식 MCP Registry에 원격 서버(`io.github.good-hr/prego`)를 등록하는 파일이다. GitHub Actions의 `Publish to MCP Registry` 워크플로를 수동 실행해 GitHub OIDC로 올린다. `mcp-publisher login github`의 브라우저 인증은 조직 namespace 권한을 읽지 못해 쓰지 않는다. 같은 `version`은 다시 올릴 수 없으므로 바꿀 때마다 올린다.
+
+### ChatGPT
+
+1. ChatGPT의 `Settings > Apps & Connectors > Advanced settings`에서 Developer mode를 켠다.
+2. connector 추가 화면에 MCP URL `https://api.prego.team/mcp`를 입력한다.
+3. `Connect`를 눌러 Prego에 로그인하고 조직을 선택한다.
+
+ChatGPT workspace를 사용하는 경우 workspace 관리자가 먼저 connector를 추가해야 할 수 있다.
+
+### Codex
+
+이 저장소를 Prego plugin으로 설치하면 `.mcp.json`의 원격 MCP 설정이 함께 적용된다. MCP만 직접 등록할 때는 다음처럼 설정한 뒤 로그인한다.
+
+```sh
+codex mcp add prego --url https://api.prego.team/mcp
+codex mcp login prego
+```
+
+브라우저에서 Prego 로그인과 조직 선택을 완료한 뒤 새 Codex 세션에서 Prego tool을 사용할 수 있다.
+
+### Claude
+
+1. Claude 또는 Claude Desktop의 `Settings > Connectors`로 이동한다.
+2. `Add custom connector`에서 이름은 `Prego`, URL은 `https://api.prego.team/mcp`로 입력한다.
+3. 추가된 Prego connector에서 `Connect`를 눌러 로그인하고 조직을 선택한다.
+
+Team·Enterprise 조직에서는 Owner가 Organization connectors에 먼저 추가해야 한다.
+
+### Gemini CLI
+
+`~/.gemini/settings.json`의 `mcpServers`에 Prego를 추가한다. Prego는 DCR을 제공하지 않으므로 `clientId`를 생략하면 안 된다.
+
+```json
+{
+  "mcpServers": {
+    "prego": {
+      "httpUrl": "https://api.prego.team/mcp",
+      "oauth": {
+        "enabled": true,
+        "clientId": "prego-gemini-cli",
+        "scopes": ["prego:mcp"]
+      }
+    }
+  }
+}
+```
+
+Gemini CLI를 다시 시작하고 `/mcp auth prego`를 실행한다. 브라우저가 열리면 Prego 로그인과 조직 선택을 완료한다. callback은 Gemini CLI가 연 로컬 포트의 `http://localhost:<port>/oauth/callback`을 사용한다.
+
+### OAuth scope 변경 뒤 다시 연결하기
+
+기존 연결이 이전 scope를 저장하고 있다면 연결 버튼을 반복해서 누르지 말고 해당
+서비스에서 Prego 연결을 삭제한 뒤 MCP URL로 다시 추가한다. 새 연결이 Prego의
+OAuth discovery에서 현재 `prego:mcp` scope를 읽어야 로그인 화면으로 이동한다.
+
+## 지원 범위
+
+- 기본 제공자: OpenAI(ChatGPT·Codex), Claude, Gemini CLI
+- 추가 client: Prego 설정에서 CIMD metadata URL 또는 public client ID와 callback을 직접 등록
+- 인증: authorization code + PKCE S256, client secret 미사용
+- 미지원: DCR, confidential client, wildcard callback, 실제 이체·외부 신고·전자서명·사용자 권한 변경
+
+## 검증
+
+로컬 도구 테스트:
+
+```sh
+node --test scripts/*.node-test.mjs
+```
