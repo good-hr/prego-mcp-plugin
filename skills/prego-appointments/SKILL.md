@@ -28,7 +28,11 @@ included, is 조직이동; a higher position is 승진; a duty change is 직책�
 직책해제; 조직개편 is only for people whose own organization is closed, split,
 or merged, such as people left in an organization the plan closes.
 
-`SAVE` replaces the whole change list, so send every row to keep. In a person
+`SAVE` takes the `version` from your last read or save. Send only the rows to
+add or change; a row with the same organization, job, or person ID replaces the
+stored one, rows you do not send stay, and `remove` lists the IDs to drop. A
+version conflict means someone else edited the plan: read it again and redo
+the change on top. In a person
 row put only the fields that change; omitted fields keep the current value. A
 new organization or job needs a code: follow the pattern of the existing codes,
 pick one not already used, and state it instead of asking. To move people into an organization created in the same plan, save the
