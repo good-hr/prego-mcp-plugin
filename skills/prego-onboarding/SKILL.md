@@ -30,8 +30,11 @@ answer; the user's request to apply after seeing them confirms the pair. Confirm
 which settings to copy. Run each domain's settings import
 preview with the same input and report what would be created, skipped, or
 fail. Execute the import only for what the user confirmed, with the same input,
-then read the target settings back. Partial success or skipped items are not a
-full sync, and the source company is never changed. Tell the user that copying
+then read the target settings back. An item skipped because the target already
+has its code is not proof of equal settings: compare it with the source in the
+settings you read and report which skipped items match and which differ. Partial
+success or skipped items are not a full sync, and the source company is never
+changed. Tell the user that copying
 settings does not move employee data or upload files.
 
 ## Employee and payroll files
@@ -83,8 +86,10 @@ do not split one information type into multiple workbooks. Encode each completed
 workbook and read `onboarding.import.preflight.read`. Fix only errors whose
 correction is exact from the source and workbook codes; otherwise return row,
 field, and one grouped question. Call preflight again only after changing a
-workbook to fix an error returned by the previous call. Do not recheck an
-unchanged or already valid workbook merely for confirmation.
+workbook to fix an error returned by the previous call. A corrected source
+file from the user is a changed workbook even when its rows look the same:
+rebuild the workbook from it and preflight again. Do not recheck an unchanged
+or already valid workbook merely for confirmation.
 
 Treat the first preflight as a reconciliation preview. Use its row decisions to
 separate `NEW`, `CHANGE_REVIEW`, `UNCHANGED`, and `IDENTITY_CONFLICT` rows.
@@ -118,4 +123,8 @@ When the user says they uploaded the files, do not take that statement as
 evidence. Read `workforce.snapshot.read` and `hr.operations.summary.read` for
 registered headcount and missing required information, and
 `payroll.prepare.readiness.read` for payroll preparation, and report each
-separately. These aggregates do not prove that every migrated row was applied.
+separately. For payroll preparation, read the month of the uploaded employees'
+hire dates, each month when they span several. When readiness returns
+`selection_required`, read it again once per returned payroll candidate and
+report each type's state instead of asking which type to use. These aggregates
+do not prove that every migrated row was applied.
