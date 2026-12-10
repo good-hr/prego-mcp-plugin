@@ -12,7 +12,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Prego",
-    "shortDescription": "Korean HR and payroll in AI",
+    "shortDescription": "Your AI, now your HR manager",
     "longDescription": "Brief leaders and build workforce reports, review and run payroll work and allowance setup, carry attendance setup through to payroll, and prepare official onboarding workbooks, with Prego evidence and truthful screen handoffs.",
     "developerName": "Prego",
     "category": "Productivity",
@@ -87,6 +87,13 @@
               "prompt": "오늘 서울 날씨 알려줘."
             }
           ]
+        }
+      },
+      "publication": {
+        "translations": {
+          "ko-KR": {
+            "subtitle": "쓰던 AI 그대로, 우리 회사 인사담당자로"
+          }
         }
       }
     }
