@@ -46,12 +46,15 @@ the change", collect signals yourself instead of asking which area to check:
   notice status and passed deadlines, and name areas you did not read.
 - Hires and leavers: `person.lifecycle.readiness.read` from the earliest open
   case through the end of the company's current month, the latest date the tool
-  accepts. Report every case it returns, and say that hires or leavers
-  scheduled after this month are outside what Prego returns.
+  accepts. Report every case it returns, and say with the date that hires or
+  leavers scheduled after the last day of this month (for example “12월 31일
+  이후”) are outside what Prego returns.
 - After an organization change: `organization.structure.read` and
-  `workforce.snapshot.read`, then `person.list.read` only for people whose
-  primary organization is inactive or unassigned. List active organizations
-  without a leader. Hand fixes to the Prego screen; change nothing.
+  `workforce.snapshot.read`, then `person.list.read`. Report all three checks,
+  each with its result, and write "없음" for a check that finds nothing:
+  active organizations without a leader, people whose primary organization is
+  inactive (match their organization names to the organization list), and
+  people with no organization. Hand fixes to the Prego screen; change nothing.
 - Group-wide: read with `scope.mode: all` and report each company as success,
   forbidden, failed, or empty; never turn partial coverage into a group
   conclusion. A follow-up about one company re-reads only that company.
@@ -64,7 +67,11 @@ hierarchy levels unless the user asks otherwise; omit `orgLevel` and `jobLevel`
 for defaults and never send `0`. The one exception is a level the user
 names: for teams as well as headquarters (“본부·팀별”), read once more with
 `orgLevel` one deeper than the returned default level; for job families or
-groups (“직군별”), use the `jobLevel` that returns them. For teams, roll teams up to headquarters through
+groups (“직군별”), read once more with `jobLevel` one shallower than the returned default (one
+deeper when the default is 1).
+The response does not name levels: if both reads return the same groups, say
+the company's job structure has no separate family level and use the returned
+jobs as they are, without calling them 직군. For teams, roll teams up to headquarters through
 `parentOrganizationId`, and name any headquarters with no team below it. One call returns organization, position, job,
 and employment charts; do not enumerate level combinations. Use the returned
 labels, counts, totals, unclassified counts, and reconciliation only; roll
@@ -74,8 +81,10 @@ For a presentation: an overview slide; organization results at the returned
 headquarters and team levels; position; job family and group; then scope, as-of
 date, comparison period, exclusions, and reconciliation. Lead a leader's version
 with what changed, the largest returned drivers, and what needs a decision or
-more evidence. Create the file with the host's file tools; if creating or
-opening it cannot be confirmed, deliver it as a draft, not a finished deck.
+more evidence. Create the file with the host's file tools, then check it:
+list the file with its size and reopen it (for a `.pptx`, list its slide
+entries). Call it finished only when that check succeeds and say what you
+checked; otherwise deliver it as a draft, not a finished deck.
 
 When the user asks whether a change was caused by leavers or hires, keep the
 same population and dates and say that the cause is unconfirmed unless
@@ -139,6 +148,8 @@ comparison write the scenarios as a JSON array and run
 `node "$PREGO_SCRIPT_DIR/hiring-budget-comparison-html.mjs" --scenarios scenarios.json --output comparison.html`.
 Elsewhere return a CSV with
 `scenario,startMonth,endMonth,coveredMonths,headcount,monthlyGrossBasePay,annualGrossBasePay,incrementalGrossBasePay,currency,exclusions`.
+When you write the CSV to a file, also put its rows in the answer as a `csv`
+code block: the user may not be able to open a local path.
 State that employer contributions, severance accrual, bonus, overtime, tax,
 equity, and recruiting cost are excluded, that this is not an approved or
 remaining budget, and never infer a hire's pay from employee payroll data.

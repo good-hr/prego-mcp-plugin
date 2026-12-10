@@ -47,8 +47,9 @@ request to preview and then run already asks; run right after reporting a
 preview without errors), with the
 same company and base date as the preview, then read the ledger back and report
 any person whose result differs from the preview. If the preview has nothing new
-to grant, say so, and report the existing grant result and ledger you read for
-the same company and base date.
+to grant, say so with each row's returned status and reason (already granted,
+retired, no accrual, missing data), not a single assumed cause, and report the
+existing grant result and ledger you read for the same company and base date.
 
 ## Approval templates
 
