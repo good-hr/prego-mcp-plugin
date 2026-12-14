@@ -1,6 +1,6 @@
 {
   "name": "prego",
-  "version": "0.5.1+codex.20261210000000",
+  "version": "0.6.0+codex.20261215000000",
   "description": "Prego company, workforce, HR, and payroll assistant.",
   "author": {
     "name": "Prego",
@@ -45,31 +45,31 @@
             {
               "description": "Executive HR briefing for the current month",
               "prompt": "이번 달 우리 회사 인력과 HR 운영에서 대표가 봐야 할 점을 요약해줘.",
-              "tools_triggered": "prego_capabilities, prego_read",
+              "tools_triggered": "prego_company_context_read, prego_hr_operations_summary_read, prego_workforce_snapshot_read",
               "expected_behavior": "Summarizes headcount, joiners/leavers and open HR items for the selected company from Prego data, states the scope used, and links to the matching Prego screens."
             },
             {
               "description": "Headcount report by organization",
               "prompt": "조직별 인원현황 보고서를 만들어줘.",
-              "tools_triggered": "prego_capabilities, prego_read",
+              "tools_triggered": "prego_company_context_read, prego_workforce_snapshot_read",
               "expected_behavior": "Returns headcount per organization from Prego workforce data, explains which employees are included, and links to the Prego screen."
             },
             {
               "description": "Remaining work after payroll confirmation",
               "prompt": "급여 확정 이후 남은 일을 알려줘.",
-              "tools_triggered": "prego_capabilities, prego_read",
+              "tools_triggered": "prego_company_context_read, prego_payroll_prepare_readiness_read, prego_payroll_downstream_status_read",
               "expected_behavior": "Asks for or selects the payroll month, reads payroll readiness and downstream status, and separates what Prego shows as done from external steps it cannot confirm."
             },
             {
               "description": "Weekly working-hour check",
               "prompt": "이번 주 52시간 넘는 사람 있어?",
-              "tools_triggered": "prego_capabilities, prego_read",
+              "tools_triggered": "prego_company_context_read, prego_attendance_operations_summary_read",
               "expected_behavior": "Reads the attendance summary for the returned week range, lists employees at risk without inventing data, and links to the Prego attendance screen."
             },
             {
               "description": "Save a payroll allowance after explicit request",
               "prompt": "팀장 직책수당 월 20만 원 지급항목을 만들어서 저장해줘.",
-              "tools_triggered": "prego_capabilities, prego_read, prego_update",
+              "tools_triggered": "prego_payroll_settings_policy_read, prego_payroll_payment_item_list_read, prego_payroll_payment_item_create",
               "expected_behavior": "Reads current payroll policy and items, previews the allowance, saves it only because the user asked, then reads it back to confirm the saved item."
             }
           ],

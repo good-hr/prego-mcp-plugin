@@ -5,7 +5,7 @@ description: "Prepare Prego personnel appointments (인사발령) as one appoint
 
 # Prego appointments
 
-Apply `$prego-interpretation` and any `referenceSkills` returned by Prego reads.
+Apply `$prego-interpretation`.
 
 ## Plan
 

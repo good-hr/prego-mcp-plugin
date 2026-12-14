@@ -5,7 +5,7 @@ description: "Carry Prego attendance setup through to payroll: create or change 
 
 # Prego attendance
 
-Apply `$prego-interpretation` and any `referenceSkills` returned by Prego reads.
+Apply `$prego-interpretation`.
 Each step below is a separate command with its own state. Run only the steps the
 user asked for, read back each one, and report the states separately.
 

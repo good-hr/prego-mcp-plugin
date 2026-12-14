@@ -5,7 +5,7 @@ description: "Bring a company into Prego: decide the setup order, create base se
 
 # Prego onboarding
 
-Apply `$prego-interpretation` and any `referenceSkills` returned by Prego reads.
+Apply `$prego-interpretation`.
 
 ## Setup order
 
@@ -22,7 +22,7 @@ settings does not enter employees; answer “직원도 들어간 거야?” from
 `workforce.snapshot.read`, not from the settings you created.
 
 To copy settings from another company or a template, take the source and target
-from the companies `prego_capabilities` returns in its company context. “기존
+from the companies `prego_company_context_read` returns. “기존
 회사” is the one already set up and “새 회사” the one without those settings;
 read each candidate's settings to tell them apart, and ask only when that still
 leaves more than one choice. Name the source and target you chose in the preview

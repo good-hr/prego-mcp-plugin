@@ -5,7 +5,7 @@ description: "Brief leaders and build workforce reports from Prego: executive HR
 
 # Prego reports
 
-Apply `$prego-interpretation` and any `referenceSkills` returned by Prego reads.
+Apply `$prego-interpretation`.
 Write as an information organizer, not a consultant diagnosing the company.
 
 ## Briefing
