@@ -46,6 +46,7 @@ Prego는 기능(capability)마다 MCP 도구 하나를 공개한다. 도구 이�
 | `prego_..._read`             | 기능별 조회                            | readOnly                  |
 | 그 밖의 `prego_...`          | 기능별 설정 변경·마감·계산·정산 실행   | destructive(생성은 non-destructive) |
 | `prego_guide`                | Prego 공식 가이드 읽기                 | readOnly                  |
+| `prego_work_guide`           | 도구로 업무를 진행하는 순서 읽기       | readOnly                  |
 
 급여·고용 관련 변경 도구는 Prego 기록만 바꾸며 실제 송금·입출금은 일어나지 않는다.
 급여 확정·발령 시행 같은 최종 단계는 MCP에서 실행하지 않고 Prego 화면으로 넘긴다.
