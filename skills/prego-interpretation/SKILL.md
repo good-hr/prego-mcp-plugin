@@ -6,7 +6,7 @@ description: "Interpret Prego HR and payroll results faithfully, including scope
 # Prego interpretation
 
 Each Prego capability is its own MCP tool. A capability ID such as
-`payroll.ledger.read` is the tool `prego_payroll_ledger_read` (prefix `prego_`,
+`payroll.run.ledger.read` is the tool `prego_payroll_run_ledger_read` (prefix `prego_`,
 `.` and `-` become `_`). Tools ending in `_read` only read; the others change
 Prego records. The tool list already reflects the user's permissions: never call
 a tool it does not show. Resolve the company scope with
@@ -99,8 +99,8 @@ person ID, even when another skill's workflow would otherwise apply.
 - Own attendance or leave status: `employee.attendance.read` or
   `employee.leave.read`.
 - Own certificate, leave, or planned-work **draft**: discover
-  `employee.certificate.request.handoff.read` (certificate) or
-  `employee.attendance.request.handoff.read` (leave, planned work) and use only
+  `employee.certificate-request.link.read` (certificate) or
+  `employee.attendance-request.link.read` (leave, planned work) and use only
   facts from the conversation. A certificate takes
   `certificateType: "employment"|"career"` and one explicit purpose (`bank`,
   `loan`, `visa`, `job`, `tax`, `government`, `other`). Leave takes

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const script = fileURLToPath(new URL("payroll-ledger-review.py", import.meta.url));
 const snapshot = (month, amount) => ({
   arguments:{personIds:["one","two"],yyyymm:month,payTypeId:"regular",paySeq:1},
-  structuredContent:{capabilityId:"payroll.ledger.read",dataPolicy:{truncated:false},companies:[
+  structuredContent:{capabilityId:"payroll.run.ledger.read",dataPolicy:{truncated:false},companies:[
     {companyId:"co",status:"success",data:{hasUnconfirmedResults:false,settlementMetadata:[{yyyymm:month,payTypeId:"regular",paySeq:1,retroactiveSeq:0}],
       rows:[{personId:"one",fixed:{netAmount:amount},earning:{base:amount},deduction:{}}]}}
   ]}

@@ -12,13 +12,13 @@ Write as an information organizer, not a consultant diagnosing the company.
 
 Choose one aggregate path and run its reads in parallel with `previewSize: 0`:
 
-- General briefing: `workforce.snapshot.read`, `hr.operations.summary.read`, and
-  `attendance.operations.summary.read` for aligned dates.
+- General briefing: `workforce.snapshot.read`, `workforce.hr-summary.read`, and
+  `attendance.run.summary.read` for aligned dates.
 - HR master-data completeness: `workforce.snapshot.read` and
-  `hr.operations.summary.read` only. Report `missing-required` from HR action
+  `workforce.hr-summary.read` only. Report `missing-required` from HR action
   signals and `UNASSIGNED` counts from workforce charts; do not narrate
   `monthlyChanges`.
-- Prego product usage: `hr.operations.summary.read` only. `activeUsers` and
+- Prego product usage: `workforce.hr-summary.read` only. `activeUsers` and
   `uniqueUsers` are per metric or app; do not combine them into overall
   adoption.
 
@@ -38,11 +38,11 @@ sections. Show each distinct handoff once as a labeled link.
 For "what should HR handle", "is everything ready", or "anything wrong after
 the change", collect signals yourself instead of asking which area to check:
 
-- Checklist through a date: `hr.operations.summary.read` for each month in
-  range, `hr.contract-expiry.read` for the next month,
-  `attendance.operations.summary.read`, `attendance.leave-promotion.read`,
-  `payroll.prepare.readiness.read` for every returned payroll type, and
-  `payroll.downstream.status.read`. Order by deadline, report leave-promotion
+- Checklist through a date: `workforce.hr-summary.read` for each month in
+  range, `person.contract-expiry.read` for the next month,
+  `attendance.run.summary.read`, `attendance.run.leave-promotion.read`,
+  `payroll.run.prepare-readiness.read` for every returned payroll type, and
+  `payroll.post.checklist.read`. Order by deadline, report leave-promotion
   notice status and passed deadlines, and name areas you did not read.
 - Hires and leavers: `person.lifecycle.readiness.read` from the earliest open
   case through the end of the company's current month, the latest date the tool
@@ -92,7 +92,7 @@ person-level evidence links them.
 
 ## Labor-cost change
 
-Resolve exactly one company. Read `payroll.prepare.readiness.read` for both
+Resolve exactly one company. Read `payroll.run.prepare-readiness.read` for both
 months to find pay type and sequence candidates. A labor-cost question without a
 named type covers the company's regular monthly pay: call
 `workforce.cost.bridge.read` (or the ledger reads below) once for every regular
@@ -121,7 +121,7 @@ For cost by organization, headquarters, duty, or job, skip the bridge and
 compose reads; the ledger also returns a month that is calculated but not yet
 confirmed, so label such a month unconfirmed instead of stopping. Call
 `person.list.read` without a keyword for the permitted people, then
-`payroll.ledger.read` for each selected pay type and sequence in batches of up to 100, group
+`payroll.run.ledger.read` for each selected pay type and sequence in batches of up to 100, group
 each row's `fixed.payTotal` by the row's attribute, and roll organizations up
 through `organization.structure.read`. Reconcile with the ledger or bridge
 totals and report unmatched rows and truncation; a mismatch makes the result

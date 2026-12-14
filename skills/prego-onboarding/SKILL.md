@@ -9,7 +9,7 @@ Apply `$prego-interpretation`.
 
 ## Setup order
 
-For “도입 뭐부터 해?”, read `customer.onboarding.read` and present its returned
+For “도입 뭐부터 해?”, read `onboarding.progress.read` and present its returned
 steps and states in order. Base settings come before people: company settings,
 organization (`organization.structure.update`), jobs
 (`job.structure.update`), then work policies and payroll items, then employee
@@ -120,9 +120,9 @@ preparation.
 ## After upload
 
 When the user says they uploaded the files, do not take that statement as
-evidence. Read `workforce.snapshot.read` and `hr.operations.summary.read` for
+evidence. Read `workforce.snapshot.read` and `workforce.hr-summary.read` for
 registered headcount and missing required information, and
-`payroll.prepare.readiness.read` for payroll preparation, and report each
+`payroll.run.prepare-readiness.read` for payroll preparation, and report each
 separately. For payroll preparation, read the pay month being prepared: the
 month the user named, otherwise the company's current month. Add a new hire's
 hire month only when it is later than that month. When readiness returns

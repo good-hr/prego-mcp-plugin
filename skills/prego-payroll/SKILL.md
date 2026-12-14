@@ -10,28 +10,28 @@ employee self-service rule there, not this workflow.
 
 ## Progress and remaining work
 
-For a go/no-go or remaining-work question, read `payroll.prepare.readiness.read`
-first and wait for its result, then read `payroll.downstream.status.read` for
+For a go/no-go or remaining-work question, read `payroll.run.prepare-readiness.read`
+first and wait for its result, then read `payroll.post.checklist.read` for
 the same operating month. Do not run these two reads in parallel. The two
 capabilities use different month formats:
 
-- `payroll.prepare.readiness.read`: `yyyymm` in `YYYYMM`, for example `202608`;
-- `payroll.downstream.status.read`: `operatingMonth` in `YYYY-MM`, for example `2026-08`.
+- `payroll.run.prepare-readiness.read`: `yyyymm` in `YYYYMM`, for example `202608`;
+- `payroll.post.checklist.read`: `operatingMonth` in `YYYY-MM`, for example `2026-08`.
 
 Downstream status is month-scoped and does not take a payroll type or sequence.
 For other requests, use:
 
-- `payroll.prepare.readiness.read` before calculation;
-- `payroll.run.status.read` for recorded calculation and final confirmation;
-- `payroll.banking.batch-status.read` for transfer-file batch status, not bank payment;
-- `payroll.retirement.status.read` for one employee's retirement-pay case state,
+- `payroll.run.prepare-readiness.read` before calculation;
+- `payroll.run.history.read` for recorded calculation and final confirmation;
+- `payroll.post.banking.read` for transfer-file batch status, not bank payment;
+- `payroll.settlement.retirement-status.read` for one employee's retirement-pay case state,
   keeping confirmation, completion, disposition, and freshness separate;
-- `payroll.downstream.status.read` for the selected month's Prego payroll-operation checklist;
+- `payroll.post.checklist.read` for the selected month's Prego payroll-operation checklist;
 - `person.list.read` to resolve exactly one permission-visible employee before
-  `payroll.variance.review.read`.
+  `payroll.run.variance.person.read`.
 
 “이번 달” and “확정 전” mean the attribution month that holds the current
-unconfirmed run in `payroll.run.status.read`, normally this calendar month; do
+unconfirmed run in `payroll.run.history.read`, normally this calendar month; do
 not fall back to an earlier confirmed month. A payroll type whose name matches
 the user's word (“월급여”) is the type; otherwise “이번 급여” or a pay question
 with no named type means the regular monthly payroll type. When that type has
@@ -60,18 +60,18 @@ heading solely because their due date passed.
 For “확정 전에 이상한 사람 없는지 봐줘” first resolve one company, attribution
 month, payroll type, and sequence, and report preparation and calculation state.
 Then take the run's target people from `person.list.read` and read
-`payroll.ledger.read` for the current and previous month with the same people,
+`payroll.run.ledger.read` for the current and previous month with the same people,
 payroll type, and sequence, in batches of up to 100 people. Compare item
 changes, one-sided values, and missing rows, and report the number of people
 covered. Show each flagged person's changed items with the previous amount,
 the current amount, and the difference; a one-sided value shows the other side
 as absent, not zero. A change alone is not a calculation error unless
 calculation provenance or an issue record says so. When the user asks why, or
-names a person, read `payroll.variance.review.read` for each flagged or named
+names a person, read `payroll.run.variance.person.read` for each flagged or named
 person and explain only from returned item deltas and calculation provenance;
 when it returns no basis, say the cause is not confirmed in Prego. Do not
 invent a business cause. End with the
-`payroll.run.status.read` handoff, where the result is reviewed and confirmed.
+`payroll.run.history.read` handoff, where the result is reviewed and confirmed.
 
 In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory
 obtained by resolving `../../scripts` from the directory containing this
@@ -97,11 +97,11 @@ confirm, and the user confirms in Prego. After the user says they confirmed,
 read the run status and transfer records again. On a blocker or stale version,
 read the current state and report the next supported action instead of
 bypassing the guard. After a preparation update, read
-`payroll.prepare.readiness.read` again and report the refreshed state. When the
+`payroll.run.prepare-readiness.read` again and report the refreshed state. When the
 user asks to confirm with a payment date, finish the calculation first, then
 send the final confirmation request with that date and name the returned
 `ready_for_review` state and the date. For “송금도 끝?” after the user confirmed, read
-`payroll.run.status.read` and `payroll.banking.batch-status.read` again and
+`payroll.run.history.read` and `payroll.post.banking.read` again and
 answer with the transfer-file state only; Prego cannot show that the bank paid.
 
 A request to calculate after a policy or master-data change refreshes
@@ -120,8 +120,8 @@ confirm.
 
 ## Allowance and deduction policy
 
-Read `payroll.settings.policy.read` for current payroll types and
-`payroll.payment-item.list.read` for relevant existing items before planning a
+Read `payroll.setup.policy.read` for current payroll types and
+`payroll.setup.payment-item.read` for relevant existing items before planning a
 change. Reuse an existing item of the same purpose when its scope matches.
 Resolve internal IDs from reads, not from the user.
 
@@ -144,7 +144,7 @@ classifications unless the request changes them.
 A one-time amount (“이번 9월에만”) is not a recurring rule. Still read the
 existing item of that purpose and its payroll types first: do not save a
 yearly formula or change the recurring item. Pay it in that month's pay run as
-a `VARIABLE_ALLOWANCE` change-set item through `payroll.prepare.workflow.update`
+a `VARIABLE_ALLOWANCE` change-set item through `payroll.run.prepare.update`
 for the named people, and state the year and month you used. Check that month's
 pay run first; if it is already confirmed, say the amount cannot reach it and
 offer the next open pay run. If the people or the year are missing, ask for
@@ -152,7 +152,7 @@ them and, in the same answer, name this path and the pay run it would use. A
 pay run read that returns `no_data` means no run exists for that month, not a
 permission gap.
 
-Discover `payroll.policy.preview.read` without a formula and use its canonical
+Discover `payroll.setup.policy-preview.read` without a formula and use its canonical
 variables, functions, and operators exactly. When the user names a month and
 payroll type (“12월 월급여”), pass that month, type, and sequence to the
 preview. For an edit, pass the existing payment-item ID. An edit keeps the item's current effective start, recurring
@@ -177,7 +177,7 @@ substitute zero or derive a delta from the catalog. Compare only this item, not
 take-home pay or company cost. A review-only request ends with the comparison.
 
 “Set up”, “add”, and “change” are save requests. Once the policy is resolved,
-call `payroll.payment-item.create` or `payroll.payment-item.update`; do not end
+call `payroll.setup.payment-item.create` or `payroll.setup.payment-item.update`; do not end
 with a copyable draft. State the concrete change, preserve unrelated fields,
 and save the formula, payroll-type links, and effective period together. Read
 the saved item back, check those fields, and report months, amounts, payroll
@@ -185,8 +185,8 @@ type, and effective start with the returned link. When the existing item
 already holds the requested policy, still report its ID, formula, payroll-type
 links, and effective start, and preview samples for a payment and a non-payment
 month. Saving a policy does not
-prepare, calculate, or pay. Deductions use `payroll.deduction-item.list.read`
-and `payroll.deduction-item.create` or `payroll.deduction-item.update`; the
+prepare, calculate, or pay. Deductions use `payroll.setup.deduction-item.read`
+and `payroll.setup.deduction-item.create` or `payroll.setup.deduction-item.update`; the
 payment preview does not simulate deductions.
 
 ## Mid-year settlement and severance
@@ -195,8 +195,8 @@ A leaver's mid-year tax settlement and severance pay are separate cases; when
 the user asks about one, say that the other is a separate case. Resolve
 the person with `person.list.read` and the termination date with
 `person.lifecycle.readiness.read` first, then handle each case with its own
-capability (`payroll.midyear-settlement.read`/`.update`,
-`payroll.retirement-settlement.read`/`.update`) and report each case's state
+capability (`payroll.settlement.midyear.read`/`.update`,
+`payroll.settlement.retirement.read`/`.update`) and report each case's state
 separately; one case's success is not the leaver's completion. If the requested
 case does not exist yet, create it with `CREATE_CASE` from the HR termination
 date; a severance case needs a severance target, so when the read returns none,
