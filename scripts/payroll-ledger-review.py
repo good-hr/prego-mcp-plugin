@@ -13,7 +13,7 @@ def money(value):
 
 def selection(snapshot):
     call = snapshot["arguments"]
-    source = snapshot["structuredContent"]
+    source = snapshot["result"]
     companies = source["companies"]
     if (source["capabilityId"] != "payroll.run.ledger.read"
             or source["dataPolicy"]["truncated"] or len(companies) != 1

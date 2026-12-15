@@ -34,7 +34,8 @@ Prego는 기능(capability)마다 MCP 도구 하나를 공개한다. 도구 이�
 `prego_`를 붙이고 `.`·`-`를 `_`로 바꾼 것이다(예: `payroll.run.ledger.read` →
 `prego_payroll_run_ledger_read`). 도구 목록은 현재 사용자 권한과 AI 연결 정책에 맞춰
 걸러지며, 각 도구의 입력 schema에 회사 범위(`scope`)와 기능별 입력이 함께 있다.
-회사 범위는 `prego_company_context_read`로 확인한다.
+회사를 말하지 않은 질문은 `scope: {"mode": "default"}`로 바로 조회하고, 다른 회사나 여러 회사를
+다룰 때만 `prego_company_context_read`로 회사를 확인한다.
 
 본인 공개 급여·근태·휴가 질문과 증명서·휴가·사전근무 **초안**에는 `prego_employee_`로 시작하는 본인 조회 도구를 호출한다. 선택 회사와 월 또는 기준일만 지정하며 사원 ID를 입력받지 않는다. 초안은 작성 링크 capability가 반환한 링크만 연다. 본인 조회를 사용할 수 없을 때 관리자 대장이나 사원 검색으로 전환하지 않는다.
 

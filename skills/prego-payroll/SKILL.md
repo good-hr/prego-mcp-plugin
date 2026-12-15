@@ -77,7 +77,7 @@ In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory
 obtained by resolving `../../scripts` from the directory containing this
 `SKILL.md`, and feed the two ledger results to
 `python3 "$PREGO_SCRIPT_DIR/payroll-ledger-review.py"` on stdin as
-`{"previous":{"arguments":<business arguments>,"structuredContent":<tool result>},"current":{...}}`.
+`{"previous":{"arguments":<business arguments>,"result":<tool result JSON>},"current":{...}}`.
 Keep the inputs inside the user's authorized client.
 
 If the returned capability set cannot cover the requested scope, say which
