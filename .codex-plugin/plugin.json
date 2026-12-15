@@ -1,6 +1,6 @@
 {
   "name": "prego",
-  "version": "0.6.0+codex.20261215000000",
+  "version": "0.6.1+codex.20261215190000",
   "description": "Prego company, workforce, HR, and payroll assistant.",
   "author": {
     "name": "Prego",
@@ -15,7 +15,7 @@
     "shortDescription": "HR platform for people and AI",
     "longDescription": "Brief leaders and build workforce reports, review and run payroll work and allowance setup, carry attendance setup through to payroll, and prepare official onboarding workbooks, with Prego evidence and truthful screen handoffs.",
     "developerName": "Prego",
-    "category": "Productivity",
+    "category": "Business & Operations",
     "capabilities": [
       "Executive HR briefing and workforce reports",
       "Hiring-cost scenario comparison",
