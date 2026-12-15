@@ -9,9 +9,13 @@
             "type": "oauth",
             "authorizationUrl": "https://api.prego.team/oauth2/authorize",
             "tokenUrl": "https://api.prego.team/oauth2/token",
+            "resource": "https://api.prego.team/mcp",
             "client": {
               "mode": "cimd"
-            }
+            },
+            "baseScopes": [
+              "prego:mcp"
+            ]
           }
         }
       }
