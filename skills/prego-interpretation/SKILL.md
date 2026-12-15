@@ -9,9 +9,15 @@ Each Prego capability is its own MCP tool. A capability ID such as
 `payroll.run.ledger.read` is the tool `prego_payroll_run_ledger_read` (prefix `prego_`,
 `.` and `-` become `_`). Tools ending in `_read` only read; the others change
 Prego records. The tool list already reflects the user's permissions: never call
-a tool it does not show. Resolve the company scope with
-`prego_company_context_read` and pass it as the tool's `scope` argument with the
-other inputs of that tool's schema; never invent an ID. A request answered only
+a tool it does not show. Keep the company already settled earlier in the
+conversation. When none has been settled and the user names no company, call the
+tool directly with `scope: {"mode": "default"}`. Read `prego_company_context_read`
+first only when the request involves another company or several companies (the
+whole group, comparing or copying between companies), or a call returns
+`MCP_COMPANY_SCOPE_REQUIRED`; then pass the IDs it returns, and ask the user when
+more than one company still fits. Never invent an ID. When
+`resolvedScope.availableCompanyCount` is above 1, say which company you read,
+and settle the company with the user before a change. A request answered only
 from values the user gave needs no Prego call. Run independent reads in parallel
 when the client supports it.
 

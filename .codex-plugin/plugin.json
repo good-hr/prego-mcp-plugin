@@ -45,25 +45,25 @@
             {
               "description": "Executive HR briefing for the current month",
               "prompt": "이번 달 우리 회사 인력과 HR 운영에서 대표가 봐야 할 점을 요약해줘.",
-              "tools_triggered": "prego_company_context_read, prego_workforce_hr_summary_read, prego_workforce_snapshot_read",
+              "tools_triggered": "prego_workforce_hr_summary_read, prego_workforce_snapshot_read",
               "expected_behavior": "Summarizes headcount, joiners/leavers and open HR items for the selected company from Prego data, states the scope used, and links to the matching Prego screens."
             },
             {
               "description": "Headcount report by organization",
               "prompt": "조직별 인원현황 보고서를 만들어줘.",
-              "tools_triggered": "prego_company_context_read, prego_workforce_snapshot_read",
+              "tools_triggered": "prego_workforce_snapshot_read",
               "expected_behavior": "Returns headcount per organization from Prego workforce data, explains which employees are included, and links to the Prego screen."
             },
             {
               "description": "Remaining work after payroll confirmation",
               "prompt": "급여 확정 이후 남은 일을 알려줘.",
-              "tools_triggered": "prego_company_context_read, prego_payroll_run_prepare_readiness_read, prego_payroll_post_checklist_read",
+              "tools_triggered": "prego_payroll_run_prepare_readiness_read, prego_payroll_post_checklist_read",
               "expected_behavior": "Asks for or selects the payroll month, reads payroll readiness and downstream status, and separates what Prego shows as done from external steps it cannot confirm."
             },
             {
               "description": "Weekly working-hour check",
               "prompt": "이번 주 52시간 넘는 사람 있어?",
-              "tools_triggered": "prego_company_context_read, prego_attendance_run_summary_read",
+              "tools_triggered": "prego_attendance_run_summary_read",
               "expected_behavior": "Reads the attendance summary for the returned week range, lists employees at risk without inventing data, and links to the Prego attendance screen."
             },
             {
