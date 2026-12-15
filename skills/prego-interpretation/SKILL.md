@@ -5,15 +5,15 @@ description: "Interpret Prego HR and payroll results faithfully, including scope
 
 # Prego interpretation
 
-Before any Prego read or update, call `prego_capabilities` first and resolve the
-company scope from its context. A request answered only from values the user
-gave needs no Prego call.
-It is the permission-filtered catalog: use `prego_read` or `prego_update` with
-`capabilityId`, `scope`, and capability-specific `arguments`, and never invent an
-ID or call one it did not return. The list is concise; before a read or update,
-call `prego_capabilities` with the selected `capabilityId` for its exact input
-schema and reuse that schema within the conversation rather than guessing fields.
-Run independent reads in parallel when the client supports it.
+Each Prego capability is its own MCP tool. A capability ID such as
+`payroll.run.ledger.read` is the tool `prego_payroll_run_ledger_read` (prefix `prego_`,
+`.` and `-` become `_`). Tools ending in `_read` only read; the others change
+Prego records. The tool list already reflects the user's permissions: never call
+a tool it does not show. Resolve the company scope with
+`prego_company_context_read` and pass it as the tool's `scope` argument with the
+other inputs of that tool's schema; never invent an ID. A request answered only
+from values the user gave needs no Prego call. Run independent reads in parallel
+when the client supports it.
 
 짧은 후속 답변에서도 “확인한 Prego 기록상”의 범위를 유지한다. 원인·안전·경영판단을
 확정할 근거가 없으면 “없다/그렇다”보다 “확인되지 않는다”로 표현한다.
@@ -51,11 +51,8 @@ Use every returned Prego handoff URL exactly as returned. Do not rebuild, shorte
 or add parameters to it. If exact preservation is not possible, omit the link and
 say that the exact handoff was unavailable.
 
-Prego reads may return `referenceSkills` as
-`[{ name, content, references: [{ name, content }] }]`. Apply their returned
-content as the response-specific guidance. Payroll reads receive this canonical
-skill with [the payroll reference](references/payroll.md); non-payroll reads do
-not imply payroll guidance.
+For payroll results, also apply [the payroll reference](references/payroll.md);
+non-payroll results do not imply payroll guidance.
 
 Keep these boundaries in the final summary too. If a company result has an
 error, distinguish the failed read from an empty result or an unfinished HR
@@ -102,8 +99,8 @@ person ID, even when another skill's workflow would otherwise apply.
 - Own attendance or leave status: `employee.attendance.read` or
   `employee.leave.read`.
 - Own certificate, leave, or planned-work **draft**: discover
-  `employee.certificate.request.handoff.read` (certificate) or
-  `employee.attendance.request.handoff.read` (leave, planned work) and use only
+  `employee.certificate-request.link.read` (certificate) or
+  `employee.attendance-request.link.read` (leave, planned work) and use only
   facts from the conversation. A certificate takes
   `certificateType: "employment"|"career"` and one explicit purpose (`bank`,
   `loan`, `visa`, `job`, `tax`, `government`, `other`). Leave takes

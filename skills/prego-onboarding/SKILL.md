@@ -5,11 +5,11 @@ description: "Bring a company into Prego: decide the setup order, create base se
 
 # Prego onboarding
 
-Apply `$prego-interpretation` and any `referenceSkills` returned by Prego reads.
+Apply `$prego-interpretation`.
 
 ## Setup order
 
-For “도입 뭐부터 해?”, read `customer.onboarding.read` and present its returned
+For “도입 뭐부터 해?”, read `onboarding.progress.read` and present its returned
 steps and states in order. Base settings come before people: company settings,
 organization (`organization.structure.update`), jobs
 (`job.structure.update`), then work policies and payroll items, then employee
@@ -22,7 +22,7 @@ settings does not enter employees; answer “직원도 들어간 거야?” from
 `workforce.snapshot.read`, not from the settings you created.
 
 To copy settings from another company or a template, take the source and target
-from the companies `prego_capabilities` returns in its company context. “기존
+from the companies `prego_company_context_read` returns. “기존
 회사” is the one already set up and “새 회사” the one without those settings;
 read each candidate's settings to tell them apart, and ask only when that still
 leaves more than one choice. Name the source and target you chose in the preview
@@ -120,9 +120,9 @@ preparation.
 ## After upload
 
 When the user says they uploaded the files, do not take that statement as
-evidence. Read `workforce.snapshot.read` and `hr.operations.summary.read` for
+evidence. Read `workforce.snapshot.read` and `workforce.hr-summary.read` for
 registered headcount and missing required information, and
-`payroll.prepare.readiness.read` for payroll preparation, and report each
+`payroll.run.prepare-readiness.read` for payroll preparation, and report each
 separately. For payroll preparation, read the pay month being prepared: the
 month the user named, otherwise the company's current month. Add a new hire's
 hire month only when it is later than that month. When readiness returns

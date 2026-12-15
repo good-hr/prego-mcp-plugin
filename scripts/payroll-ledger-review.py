@@ -1,4 +1,4 @@
-"""Review selected people's two sanitized payroll.ledger.read responses on stdin."""
+"""Review selected people's two sanitized payroll.run.ledger.read responses on stdin."""
 
 import json
 import sys
@@ -15,7 +15,7 @@ def selection(snapshot):
     call = snapshot["arguments"]
     source = snapshot["structuredContent"]
     companies = source["companies"]
-    if (source["capabilityId"] != "payroll.ledger.read"
+    if (source["capabilityId"] != "payroll.run.ledger.read"
             or source["dataPolicy"]["truncated"] or len(companies) != 1
             or companies[0]["status"] != "success"):
         raise ValueError("완전하게 조회된 한 회사의 급여대장이 필요합니다.")

@@ -15,7 +15,7 @@ Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 �
 
 플러그인은 `https://api.prego.team/mcp`만 사용한다. Prego 로그인과 외부 앱 연결 확인을 거치며, 접근 가능한 회사·기능·데이터 범위는 매 discovery와 호출마다 Prego가 다시 확인한다. `권한 관리` 권한이 있는 사용자는 `외부 서비스 연동 > AI 연결`에서 서비스별 조회·수정 허용 상태를 관리하며, 연결은 외부 서비스에서도 해제할 수 있다. 설정·실행 지원 여부와 입력은 현재 서버의 capability를 따른다. 정책 preview와 온보딩 사전검증은 비저장이며, 실제 은행 지급·외부 신고·전자서명·권한 변경은 지원하지 않는다. 화면 링크는 제품이 소비하는 회사·기간·탭·필터만 복원한다.
 
-구성원의 공개된 급여·근태·휴가 **조회**와 증명서·휴가·사전근무 **초안 링크**는 발견된 `employee.*.read` capability를 `prego_read`로 호출한다. 작성 링크 capability(`employee.certificate.request.handoff.read`, `employee.attendance.request.handoff.read`)가 서버가 신뢰한 앱 문맥의 미리 채운 ESS 링크를 반환할 때만 그 링크를 그대로 제공한다. 파일 발급·다운로드와 신청 접수·제출은 주장하지 않는다.
+구성원의 공개된 급여·근태·휴가 **조회**와 증명서·휴가·사전근무 **초안 링크**는 `employee.*.read` 기능 도구(예: `prego_employee_payslip_read`)로 호출한다. 작성 링크 capability(`employee.certificate-request.link.read`, `employee.attendance-request.link.read`)가 서버가 신뢰한 앱 문맥의 미리 채운 ESS 링크를 반환할 때만 그 링크를 그대로 제공한다. 파일 발급·다운로드와 신청 접수·제출은 주장하지 않는다.
 
 채용 기본급 비교기는 사용자 입력만 쓰는 로컬 도구다. 코드 실행이 가능한 호스트에서는 `node scripts/hiring-budget-calculator.mjs`로 JSON 또는 CSV를 만들고, `node scripts/hiring-budget-comparison-html.mjs --output comparison.html`로 네트워크 없는 비교 화면을 만들 수 있다. 이 도구는 MCP Apps나 승인 예산 연동이 아니다.
 
@@ -30,22 +30,27 @@ OAuth scope가 아니라 `외부 서비스 연동 > AI 연결`의 서비스 정�
 
 ## MCP 도구 계약
 
-Prego는 내부 API별 도구를 공개하지 않는다. 스킬과 agent는 먼저
-`prego_capabilities`로 현재 회사 맥락과 허용 capability를 확인한 뒤, 각
-목록에서 고른 `capabilityId`를 같은 탐색 도구에 지정해 상세 입력 schema를 받는다.
-그 형식에 맞춰 `prego_read` 또는 `prego_update`를 호출한다.
+Prego는 기능(capability)마다 MCP 도구 하나를 공개한다. 도구 이름은 capability ID 앞에
+`prego_`를 붙이고 `.`·`-`를 `_`로 바꾼 것이다(예: `payroll.run.ledger.read` →
+`prego_payroll_run_ledger_read`). 도구 목록은 현재 사용자 권한과 AI 연결 정책에 맞춰
+걸러지며, 각 도구의 입력 schema에 회사 범위(`scope`)와 기능별 입력이 함께 있다.
+회사 범위는 `prego_company_context_read`로 확인한다.
 
-본인 공개 급여·근태·휴가 질문과 증명서·휴가·사전근무 **초안**에는 `employee` 도메인의 권한 있는 capability를 탐색하고 `prego_read`로 호출한다. 선택 회사와 월 또는 기준일만 지정하며 사원 ID를 입력받지 않는다. 초안은 작성 링크 capability가 반환한 링크만 연다. 본인 조회를 사용할 수 없을 때 관리자 대장이나 사원 검색으로 전환하지 않는다.
+본인 공개 급여·근태·휴가 질문과 증명서·휴가·사전근무 **초안**에는 `prego_employee_`로 시작하는 본인 조회 도구를 호출한다. 선택 회사와 월 또는 기준일만 지정하며 사원 ID를 입력받지 않는다. 초안은 작성 링크 capability가 반환한 링크만 연다. 본인 조회를 사용할 수 없을 때 관리자 대장이나 사원 검색으로 전환하지 않는다.
 
-허용되지 않았거나 반환되지 않은 capability ID는 호출할 수 없다.
+목록에 없는 도구는 호출할 수 없다.
 
-| Tool                 | 용도                                  | 확인 방식                              |
-| -------------------- | ------------------------------------- | -------------------------------------- |
-| `prego_capabilities` | 회사 맥락과 권한 기반 capability 탐색 | 조회                                   |
-| `prego_read`         | 허용된 조회 capability 실행           | 조회                                   |
-| `prego_update`       | 허용된 설정 변경·마감·계산·정산·확정  | 명시한 작업과 기존 업무 상태·권한 검사 |
+| 도구                         | 용도                                   | annotation                |
+| ---------------------------- | -------------------------------------- | ------------------------- |
+| `prego_company_context_read` | 연결 회사와 기본 회사 확인             | readOnly                  |
+| `prego_..._read`             | 기능별 조회                            | readOnly                  |
+| 그 밖의 `prego_...`          | 기능별 설정 변경·마감·계산·정산 실행   | destructive(생성은 non-destructive) |
+| `prego_guide`                | Prego 공식 가이드 읽기                 | readOnly                  |
+| `prego_work_guide`           | 도구로 업무를 진행하는 순서 읽기       | readOnly                  |
 
-`prego_update`는 destructive MCP tool이다. agent는 현재 값과 대상·기간을 확인하고
+급여·고용 관련 변경 도구는 Prego 기록만 바꾸며 실제 송금·입출금은 일어나지 않는다.
+급여 확정·발령 시행 같은 최종 단계는 MCP에서 실행하지 않고 Prego 화면으로 넘긴다.
+변경 도구는 실행 전에 client 확인을 받는 MCP tool이다. agent는 현재 값과 대상·기간을 확인하고
 사용자가 요청한 변경만 실행한다. annotation은 client의 확인을 돕는 힌트이며
 서버 권한·버전·업무 상태 검사를 대체하지 않는다. 접수·계산 완료·최종 확정·외부
 지급은 서로 다르므로 반환 식별자로 결과를 재조회한다. 별도 `prego_operate`는 없다.
