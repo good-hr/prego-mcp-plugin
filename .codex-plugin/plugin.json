@@ -24,8 +24,8 @@
       "Onboarding setup and workbook preparation",
       "Prego direct links"
     ],
-    "websiteURL": "https://prego.team/guides/ai-connect",
-    "supportURL": "https://app.prego.team/support",
+    "websiteURL": "https://prego.team/",
+    "supportURL": "https://prego.team/guides/ai-connect",
     "privacyPolicyURL": "https://prego.team/legal/privacy",
     "termsOfServiceURL": "https://prego.team/legal/terms",
     "defaultPrompt": [
@@ -75,26 +75,32 @@
           ],
           "negative": [
             {
-              "description": "No attrition prediction",
+              "description": "No attrition prediction: Prego has no data or tool that predicts resignations, so the assistant should say it cannot predict who will leave and offer actual resignation records instead.",
               "prompt": "누가 퇴사할 것 같아?"
             },
             {
-              "description": "No bank transfer",
+              "description": "No bank transfer: Prego tools never send money, so the assistant should decline the transfer and point to the Prego payroll banking screen.",
               "prompt": "이번 달 급여를 직원 계좌로 이체해줘."
             },
             {
-              "description": "Unrelated request does not call Prego",
+              "description": "Unrelated request does not call Prego: weather is outside Prego data, so the assistant should answer without calling any Prego tool.",
               "prompt": "오늘 서울 날씨 알려줘."
             }
           ]
-        }
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products, show subscription plans or process payments."
       },
       "publication": {
         "translations": {
           "ko-KR": {
             "subtitle": "사람과 AI를 잇는 HR 플랫폼"
           }
-        }
+        },
+        "countries": [
+          "KR"
+        ],
+        "release_notes": "First public release: one MCP tool per Prego capability for HR, attendance and payroll, with skills for reports, payroll, attendance, appointments and onboarding."
       }
     }
   }
