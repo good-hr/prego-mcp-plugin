@@ -6,12 +6,13 @@ Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 �
 
 ## 제공 스킬
 
+스킬은 어떤 요청에 쓰는지와 따를 업무 가이드 주제만 담는다. 업무 순서와 해석 기준은 Prego 서버의 `prego_work_guide`가 원본이며, 스킬은 그 주제를 먼저 읽게 한다. 플러그인 없이 커넥터로 연결한 client도 같은 가이드를 받으므로, 업무 흐름을 고칠 때는 서버 가이드만 고친다. 스킬에는 서버가 대신할 수 없는 로컬 스크립트 사용법만 더한다.
+
 - `prego-reports`: 대표·인사 총괄 브리핑, 조직·직위·직무 인원현황 보고서, 인원·인건비 변화 설명, 입력한 인원·급여·월로 기본급 채용안 비교
 - `prego-payroll`: 급여 진행·남은 일, 확정 전 대상 검토, 지급·공제 정책 검증과 저장, 중도정산·퇴직금 사례
 - `prego-attendance`: 근무제 설정·배정·월 집계·급여 반영, 쉬는 날 추가와 연차 부여
 - `prego-appointments`: 조직개편과 여러 사원의 이동·승진·직책 변경을 발령일 하나의 발령안으로 저장·검증하고 시행은 Prego 화면으로 인계
 - `prego-onboarding`: 도입 순서와 기초 설정·설정 가져오기, 공식 사원·급여 업로드 파일 생성과 비저장 사전검증
-- `prego-interpretation`: 위 스킬과 함께 쓰는 결과 해석 규칙. 회사 범위·준비 상태·실행 결과·화면 인계를 응답 그대로 전하고, 구성원 본인의 급여·근태·휴가 조회와 신청 초안 링크를 `employee.*` capability로만 처리한다
 
 플러그인은 `https://api.prego.team/mcp`만 사용한다. Prego 로그인과 외부 앱 연결 확인을 거치며, 접근 가능한 회사·기능·데이터 범위는 매 discovery와 호출마다 Prego가 다시 확인한다. `권한 관리` 권한이 있는 사용자는 `외부 서비스 연동 > AI 연결`에서 서비스별 조회·수정 허용 상태를 관리하며, 연결은 외부 서비스에서도 해제할 수 있다. 설정·실행 지원 여부와 입력은 현재 서버의 capability를 따른다. 정책 preview와 온보딩 사전검증은 비저장이며, 실제 은행 지급·외부 신고·전자서명·권한 변경은 지원하지 않는다. 화면 링크는 제품이 소비하는 회사·기간·탭·필터만 복원한다.
 
@@ -95,7 +96,7 @@ Team·Enterprise 조직에서는 Owner가 Organization connectors에 먼저 추�
   /plugin install prego --marketplace good-hr/prego-mcp-plugin
   ```
 
-- Claude·Claude Desktop: [Releases](https://github.com/good-hr/prego-mcp-plugin/releases)의 스킬 ZIP을 `Settings > Capabilities`에서 하나씩 올린다. 다른 스킬이 `prego-interpretation`을 따르므로 함께 올린다.
+- Claude·Claude Desktop: [Releases](https://github.com/good-hr/prego-mcp-plugin/releases)의 스킬 ZIP을 `Settings > Capabilities`에서 필요한 것만 올린다.
 
 ### 스킬 배포
 

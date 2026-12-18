@@ -22,4 +22,4 @@ fi
 
 gh release create "v$version" "$out"/*.zip \
   --title "Prego skills v$version" \
-  --notes "Claude.ai 설정의 스킬 메뉴에서 ZIP을 하나씩 올린다. 다른 스킬이 prego-interpretation을 따르므로 함께 올린다."
+  --notes "Claude·Claude Desktop의 Settings > Capabilities에서 필요한 ZIP을 올린다."
