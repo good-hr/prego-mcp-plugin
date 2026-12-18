@@ -73,8 +73,8 @@ when it returns no basis, say the cause is not confirmed in Prego. Do not
 invent a business cause. End with the
 `payroll.run.history.read` handoff, where the result is reviewed and confirmed.
 
-In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory
-obtained by resolving `../../scripts` from the directory containing this
+In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute path of the
+`scripts` directory next to this
 `SKILL.md`, and feed the two ledger results to
 `python3 "$PREGO_SCRIPT_DIR/payroll-ledger-review.py"` on stdin as
 `{"previous":{"arguments":<business arguments>,"result":<tool result JSON>},"current":{...}}`.
