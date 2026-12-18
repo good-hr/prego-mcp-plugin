@@ -1,0 +1,19 @@
+{
+  "name": "prego",
+  "description": "Prego company, workforce, HR, and payroll assistant.",
+  "author": {
+    "name": "Prego",
+    "email": "support@prego.team",
+    "url": "https://prego.team"
+  },
+  "homepage": "https://prego.team",
+  "repository": "https://github.com/good-hr/prego-mcp-plugin",
+  "license": "MIT",
+  "keywords": ["hr", "payroll", "attendance", "korea"],
+  "mcpServers": {
+    "prego": {
+      "type": "http",
+      "url": "https://api.prego.team/mcp"
+    }
+  }
+}

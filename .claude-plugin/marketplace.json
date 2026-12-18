@@ -1,0 +1,17 @@
+{
+  "name": "prego",
+  "owner": {
+    "name": "Prego",
+    "email": "support@prego.team"
+  },
+  "metadata": {
+    "description": "Prego HR·급여 MCP와 업무 스킬"
+  },
+  "plugins": [
+    {
+      "name": "prego",
+      "source": "./",
+      "description": "Prego company, workforce, HR, and payroll assistant."
+    }
+  ]
+}

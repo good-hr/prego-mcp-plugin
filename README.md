@@ -17,7 +17,7 @@ Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 �
 
 구성원의 공개된 급여·근태·휴가 **조회**와 증명서·휴가·사전근무 **초안 링크**는 `employee.*.read` 기능 도구(예: `prego_employee_payslip_read`)로 호출한다. 작성 링크 capability(`employee.certificate-request.link.read`, `employee.attendance-request.link.read`)가 서버가 신뢰한 앱 문맥의 미리 채운 ESS 링크를 반환할 때만 그 링크를 그대로 제공한다. 파일 발급·다운로드와 신청 접수·제출은 주장하지 않는다.
 
-채용 기본급 비교기는 사용자 입력만 쓰는 로컬 도구다. 코드 실행이 가능한 호스트에서는 `node scripts/hiring-budget-calculator.mjs`로 JSON 또는 CSV를 만들고, `node scripts/hiring-budget-comparison-html.mjs --output comparison.html`로 네트워크 없는 비교 화면을 만들 수 있다. 이 도구는 MCP Apps나 승인 예산 연동이 아니다.
+채용 기본급 비교기는 사용자 입력만 쓰는 로컬 도구다. 코드 실행이 가능한 호스트에서는 `node skills/prego-reports/scripts/hiring-budget-calculator.mjs`로 JSON 또는 CSV를 만들고, `node skills/prego-reports/scripts/hiring-budget-comparison-html.mjs --output comparison.html`로 네트워크 없는 비교 화면을 만들 수 있다. 이 도구는 MCP Apps나 승인 예산 연동이 아니다.
 
 외부 AI가 반환 데이터를 저장·처리·국외이전하는 조건은 고객사가 선택한 서비스의 정책과 계약을 따른다. Prego MCP 감사 이벤트에는 호출 주체·외부 앱·tool·건수·상태만 남기며 prompt, tool 인자, 응답 payload는 저장하지 않는다.
 
@@ -87,6 +87,22 @@ codex mcp login prego
 
 Team·Enterprise 조직에서는 Owner가 Organization connectors에 먼저 추가해야 한다.
 
+커넥터에는 스킬이 실리지 않는다. 업무 순서는 서버의 `prego_work_guide`가 모든 client에 내려주고, 스킬은 다음 방법으로 따로 설치한다.
+
+- Claude Code: 이 저장소가 플러그인 마켓플레이스다. 아래 명령은 스킬과 MCP 설정을 함께 설치한다.
+
+  ```sh
+  /plugin install prego --marketplace good-hr/prego-mcp-plugin
+  ```
+
+- Claude·Claude Desktop: [Releases](https://github.com/good-hr/prego-mcp-plugin/releases)의 스킬 ZIP을 `Settings > Capabilities`에서 하나씩 올린다. 다른 스킬이 `prego-interpretation`을 따르므로 함께 올린다.
+
+### 스킬 배포
+
+스킬 원본은 `skills/` 한 곳이다. Codex(`.codex-plugin`)와 Claude Code(`.claude-plugin`)는 같은 폴더를 읽고, 스킬이 쓰는 스크립트는 그 스킬의 `scripts/`에 둔다. 버전은 `.codex-plugin/plugin.json`에만 적는다. Claude Code는 버전 없이 커밋 단위로 갱신한다.
+
+Claude.ai용 ZIP은 버전을 올린 뒤 main에서 `tools/release-skills.sh`로 만들어 GitHub Release에 올린다. `--dry-run`은 `dist/`에 ZIP만 만든다.
+
 ### Gemini CLI
 
 `~/.gemini/settings.json`의 `mcpServers`에 Prego를 추가한다. Prego는 DCR을 제공하지 않으므로 `clientId`를 생략하면 안 된다.
@@ -126,5 +142,5 @@ OAuth discovery에서 현재 `prego:mcp` scope를 읽어야 로그인 화면으�
 로컬 도구 테스트:
 
 ```sh
-node --test scripts/*.node-test.mjs
+node --test skills/*/scripts/*.node-test.mjs
 ```

@@ -141,8 +141,8 @@ missing value. Months are full and inclusive.
 
 Show the formula with the user's numbers next to each result.
 
-In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute directory obtained
-by resolving `../../scripts` from this `SKILL.md`, pipe one JSON scenario to
+In a code-enabled host, set `PREGO_SCRIPT_DIR` to the absolute path of the
+`scripts` directory next to this `SKILL.md`, pipe one JSON scenario to
 `node "$PREGO_SCRIPT_DIR/hiring-budget-calculator.mjs" --csv`, and for a
 comparison write the scenarios as a JSON array and run
 `node "$PREGO_SCRIPT_DIR/hiring-budget-comparison-html.mjs" --scenarios scenarios.json --output comparison.html`.
