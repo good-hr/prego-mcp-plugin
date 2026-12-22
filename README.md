@@ -14,7 +14,7 @@ Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 �
 - `prego-appointments`: 조직개편과 여러 사원의 이동·승진·직책 변경을 발령일 하나의 발령안으로 저장·검증하고 시행은 Prego 화면으로 인계
 - `prego-onboarding`: 도입 순서와 기초 설정·설정 가져오기, 공식 사원·급여 업로드 파일 생성과 비저장 사전검증
 
-플러그인은 `https://api.prego.team/mcp`만 사용한다. Prego 로그인과 외부 앱 연결 확인을 거치며, 접근 가능한 회사·기능·데이터 범위는 매 discovery와 호출마다 Prego가 다시 확인한다. `권한 관리` 권한이 있는 사용자는 `외부 서비스 연동 > AI 연결`에서 서비스별 조회·수정 허용 상태를 관리하며, 연결은 외부 서비스에서도 해제할 수 있다. 설정·실행 지원 여부와 입력은 현재 서버의 capability를 따른다. 정책 preview와 온보딩 사전검증은 비저장이며, 실제 은행 지급·외부 신고·전자서명·권한 변경은 지원하지 않는다. 화면 링크는 제품이 소비하는 회사·기간·탭·필터만 복원한다.
+플러그인은 Prego MCP(`https://api.prego.team/mcp`)만 사용한다. Prego 로그인과 외부 앱 연결 확인을 거치며, 접근 가능한 회사·기능·데이터 범위는 매 discovery와 호출마다 Prego가 다시 확인한다. `권한 관리` 권한이 있는 사용자는 `외부 서비스 연동 > AI 연결`에서 서비스별 조회·수정 허용 상태를 관리하며, 연결은 외부 서비스에서도 해제할 수 있다. 설정·실행 지원 여부와 입력은 현재 서버의 capability를 따른다. 정책 preview와 온보딩 사전검증은 비저장이며, 실제 은행 지급·외부 신고·전자서명·권한 변경은 지원하지 않는다. 화면 링크는 제품이 소비하는 회사·기간·탭·필터만 복원한다.
 
 구성원의 공개된 급여·근태·휴가 **조회**와 증명서·휴가·사전근무 **초안 링크**는 `employee.*.read` 기능 도구(예: `prego_employee_payslip_read`)로 호출한다. 작성 링크 capability(`employee.certificate-request.link.read`, `employee.attendance-request.link.read`)가 서버가 신뢰한 앱 문맥의 미리 채운 ESS 링크를 반환할 때만 그 링크를 그대로 제공한다. 파일 발급·다운로드와 신청 접수·제출은 주장하지 않는다.
 
@@ -28,6 +28,23 @@ Prego의 인사·급여 데이터를 ChatGPT, Codex, Claude, Gemini CLI에서 �
 OAuth scope가 아니라 `외부 서비스 연동 > AI 연결`의 서비스 정책과 기존 SaaS의
 앱·자료·사람 범위 권한으로 결정한다. 관리자가 서비스를 끄면 새 연결, token 갱신,
 기존 token을 사용한 호출이 모두 거부된다.
+
+### 쓸 영역만 연결하기
+
+도구 정의는 대화마다 컨텍스트를 차지한다. `https://api.prego.team/mcp`는 모든 영역(약 80개)을
+싣고, 주소 끝에 영역을 붙이면 그 영역과 공통 도구만 싣는다. 여러 영역은 쉼표로 잇는다.
+
+| 주소                                       | 싣는 도구                                   |
+| ------------------------------------------ | ------------------------------------------- |
+| `https://api.prego.team/mcp`               | 전체                                        |
+| `https://api.prego.team/mcp/payroll`       | 급여·연말정산                               |
+| `https://api.prego.team/mcp/attendance`    | 근태·휴가                                   |
+| `https://api.prego.team/mcp/hr`            | 인사(사람·조직·직무·발령·이관·회사 설정)    |
+| `https://api.prego.team/mcp/employee`      | 구성원 본인 조회                            |
+| `https://api.prego.team/mcp/payroll,attendance` | 급여와 근태                            |
+
+어느 영역이든 가이드·업무 순서 도구, 승인함, 회사·사람·인원 조회는 함께 실린다. 로그인과 권한은
+주소와 상관없이 같다. 아래 client별 설정의 URL을 이 주소로 바꿔 쓰면 된다.
 
 ## MCP 도구 계약
 
