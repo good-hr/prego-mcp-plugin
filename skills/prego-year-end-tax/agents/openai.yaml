@@ -1,0 +1,13 @@
+interface:
+  display_name: "Prego Year-end Tax"
+  short_description: "Track year-end tax and request corrections"
+  default_prompt: "Use $prego-year-end-tax to show year-end tax progress."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "prego"
+      description: "Prego HR operations MCP server"
+      transport: "streamable_http"
+      url: "https://api.prego.team/mcp"
+policy:
+  allow_implicit_invocation: true

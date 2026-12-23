@@ -1,0 +1,13 @@
+interface:
+  display_name: "Prego Tasks"
+  short_description: "Report what is waiting and act on it"
+  default_prompt: "Use $prego-tasks to report what is waiting for me in Prego."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "prego"
+      description: "Prego HR operations MCP server"
+      transport: "streamable_http"
+      url: "https://api.prego.team/mcp"
+policy:
+  allow_implicit_invocation: true

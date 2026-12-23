@@ -1,7 +1,7 @@
 {
   "name": "prego",
-  "version": "0.6.1+codex.20261215190000",
-  "description": "Prego company, workforce, HR, and payroll assistant.",
+  "version": "0.7.0+codex.20261224120000",
+  "description": "Prego company, workforce, HR, payroll, and daily work assistant.",
   "author": {
     "name": "Prego",
     "email": "support@prego.team",
@@ -13,14 +13,16 @@
   "interface": {
     "displayName": "Prego",
     "shortDescription": "HR platform for people and AI",
-    "longDescription": "Brief leaders and build workforce reports, review and run payroll work and allowance setup, carry attendance setup through to payroll, and prepare official onboarding workbooks, with Prego evidence and truthful screen handoffs.",
+    "longDescription": "Get one report of the approvals, work requests, to-dos, and notifications waiting for you and act on them, brief leaders and build workforce reports, review and run payroll work and allowance setup, track the year-end tax settlement, carry attendance setup through to payroll, and prepare onboarding workbooks, with Prego evidence and truthful screen handoffs.",
     "developerName": "Prego",
     "category": "Business & Operations",
     "capabilities": [
+      "Work report, approvals, to-dos, and work requests",
       "Executive HR briefing and workforce reports",
       "Hiring-cost scenario comparison",
       "Payroll review, policy setup, and settlement cases",
       "Attendance setup through payroll",
+      "Year-end tax progress and correction requests",
       "Onboarding setup and workbook preparation",
       "Prego direct links"
     ],
@@ -29,8 +31,8 @@
     "privacyPolicyURL": "https://prego.team/legal/privacy",
     "termsOfServiceURL": "https://prego.team/legal/terms",
     "defaultPrompt": [
+      "나한테 온 알림·승인·할 일을 정리해서 업무 보고해 줘.",
       "이번 달 우리 회사의 인력과 HR 운영 상태에서 대표가 봐야 할 점을 요약해줘.",
-      "오늘 확인해야 할 HR과 근태 운영 항목을 알려줘.",
       "급여 확정 이후 남은 일을 알려줘."
     ],
     "composerIcon": "./assets/icon.png",
@@ -49,10 +51,10 @@
               "expected_behavior": "Summarizes headcount, joiners/leavers and open HR items for the selected company from Prego data, states the scope used, and links to the matching Prego screens."
             },
             {
-              "description": "Headcount report by organization",
-              "prompt": "조직별 인원현황 보고서를 만들어줘.",
-              "tools_triggered": "prego_workforce_snapshot_read",
-              "expected_behavior": "Returns headcount per organization from Prego workforce data, explains which employees are included, and links to the Prego screen."
+              "description": "Work report across notifications, approvals, work requests, and to-dos",
+              "prompt": "나한테 온 알림·승인·할 일 다 정리해서 업무 보고해 줘.",
+              "tools_triggered": "prego_work_guide, prego_notification_list_read, prego_approval_task_read, prego_work_request_list_read, prego_task_list_read",
+              "expected_behavior": "Reads the four sources, reports one numbered list grouped into decisions, to-dos, and news without changing anything, says so when a source has nothing or cannot be read, and asks what to handle first."
             },
             {
               "description": "Remaining work after payroll confirmation",
@@ -100,7 +102,7 @@
         "countries": [
           "KR"
         ],
-        "release_notes": "First public release: one MCP tool per Prego capability for HR, attendance and payroll, with skills for reports, payroll, attendance, appointments and onboarding."
+        "release_notes": "Adds a daily work report that covers notifications, approvals, work requests, and to-dos, sending to-dos to colleagues, work requests, and year-end tax progress. Requests that do not name a company now run on the default company without an extra question."
       }
     }
   }
